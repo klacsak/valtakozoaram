@@ -1,0 +1,2502 @@
+<!DOCTYPE html>
+<html lang="hu" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VI. Váltakozó áram – Érettségi Felkészítő és Labor</title>
+  <style>
+    /* ==================== TÉMA ÉS DESIGN TOKENEK ==================== */
+    :root {
+      --bg-main: #0b0f19;
+      --bg-sidebar: #0f1422;
+      --bg-card: #141a29;
+      --bg-subtle: #1a2236;
+      --bg-hover: #212b45;
+      --border: #26314a;
+      --text-main: #f1f5f9;
+      --text-sec: #cbd5e1;
+      --text-muted: #94a3b8;
+      --brand: #6366f1;
+      --brand-2: #7c6cf8;
+      --emerald: #10b981;
+      --cyan: #06b6d4;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --purple: #a855f7;
+      --hero-bg: linear-gradient(135deg, #171e3a 0%, #13192e 55%, #101526 100%);
+      --hero-border: #2a3658;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --canvas-bg: #0c111e;
+      --canvas-grid: #1e293b;
+      --canvas-axis: #64748b;
+    }
+
+    html[data-theme="light"] {
+      --bg-main: #f3f6fb;
+      --bg-sidebar: #ffffff;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-hover: #eef2ff;
+      --border: #dce3ee;
+      --text-main: #0f172a;
+      --text-sec: #334155;
+      --text-muted: #64748b;
+      --brand: #4f46e5;
+      --brand-2: #6366f1;
+      --emerald: #059669;
+      --cyan: #0891b2;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --purple: #9333ea;
+      --hero-bg: linear-gradient(135deg, #eef2ff 0%, #f8fafc 55%, #ecfdf5 100%);
+      --hero-border: #c7d2fe;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --canvas-bg: #f8fafc;
+      --canvas-grid: #e2e8f0;
+      --canvas-axis: #475569;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+    html.font-large { font-size: 18px; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* ==================== MATEMATIKAI FORMÁZÁS (GYÖK, TÖRT, INDEX) ==================== */
+    sub, sup {
+      font-size: 0.74em;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sup { top: -0.45em; }
+    sub { bottom: -0.22em; }
+
+    .sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.15;
+    }
+    .sqrt-hook {
+      width: 0.75em;
+      min-width: 11px;
+      height: auto;
+      display: block;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+    .sqrt-body {
+      border-top: 1.7px solid currentColor;
+      padding: 2px 4px 0 3px;
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      line-height: 1.15;
+      font-size: 0.94em;
+    }
+    .frac-num {
+      padding: 0 4px 2px;
+      border-bottom: 1.5px solid currentColor;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .frac-den {
+      padding: 2px 4px 0;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .math-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+
+    /* ==================== ELRENDEZÉS ==================== */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .mobile-header {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 35;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    .sidebar {
+      width: 284px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 40;
+    }
+
+    .main-content {
+      flex: 1;
+      min-width: 0;
+      padding: 28px 32px 60px;
+      max-width: 1180px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    @media (max-width: 980px) {
+      .mobile-header { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        transition: transform 0.22s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { padding: 18px 16px 48px; }
+    }
+
+    /* ==================== KÁRTYÁK, JELVÉNYEK, GOMBOK ==================== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+    html[data-theme="light"] .badge {
+      color: #4338ca;
+      background: rgba(79, 70, 229, 0.1);
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    html[data-theme="light"] .badge-emerald { color: #047857; }
+
+    .badge-cyan {
+      background: rgba(6, 182, 212, 0.16);
+      color: #22d3ee;
+      border-color: rgba(6, 182, 212, 0.35);
+    }
+    html[data-theme="light"] .badge-cyan { color: #0e7490; }
+
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    html[data-theme="light"] .badge-amber { color: #b45309; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card-subtle {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .hero-card {
+      background: var(--hero-bg);
+      border: 1px solid var(--hero-border);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      color: var(--text-main);
+      background: var(--bg-subtle);
+      border-color: var(--border);
+      font-family: inherit;
+    }
+    .btn:hover { border-color: var(--brand); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.28);
+    }
+    .btn-primary:hover { opacity: 0.94; border-color: transparent; }
+
+    .btn-emerald {
+      background: #10b981;
+      color: #052e16;
+      border-color: transparent;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.25);
+    }
+    .btn-emerald:hover { background: #34d399; border-color: transparent; }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--rose);
+      border-color: rgba(244, 63, 94, 0.35);
+    }
+    .btn-danger:hover { background: rgba(244, 63, 94, 0.12); border-color: var(--rose); }
+
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    /* ==================== OLDALSÁV ELEMEK ==================== */
+    .sidebar-title { font-size: 1.25rem; font-weight: 800; margin-top: 8px; letter-spacing: -0.02em; }
+    .sidebar-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    .progress-card {
+      margin: 16px 0 18px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--brand));
+      transition: width 0.3s ease;
+    }
+    .progress-detail { font-size: 0.75rem; color: var(--text-muted); }
+
+    .nav-list { display: flex; flex-direction: column; gap: 5px; }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-sec);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--bg-hover); }
+    .nav-btn.active {
+      background: rgba(99, 102, 241, 0.16);
+      border-color: rgba(124, 108, 248, 0.4);
+      color: var(--text-main);
+    }
+    .nav-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .nav-btn.active .nav-num {
+      background: var(--brand);
+      color: #ffffff;
+    }
+    .nav-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .nav-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .nav-check { color: var(--emerald); font-weight: 800; font-size: 0.85rem; }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sidebar-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* ==================== TARTALMI RÁCSOK ==================== */
+    .module-section { display: none; flex-direction: column; gap: 22px; }
+    .module-section.active { display: flex; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+
+    @media (max-width: 900px) {
+      .grid-3, .grid-4, .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4, .grid-5 { grid-template-columns: 1fr; }
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .section-kicker {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--brand-2);
+    }
+    .section-title { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+
+    .goal-box { border-left: 4px solid var(--brand); }
+    .goal-box ul { padding-left: 18px; margin-top: 8px; display: flex; flex-direction: column; gap: 6px; color: var(--text-sec); font-size: 0.92rem; }
+
+    .kpi-label { font-size: 0.73rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 1.9rem; font-weight: 800; line-height: 1.1; }
+
+    .overview-card {
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: inherit;
+      font-family: inherit;
+    }
+    .overview-card:hover { border-color: var(--brand); transform: translateY(-2px); }
+    .overview-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .formula-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 3px;
+      height: auto;
+      min-height: 36px;
+      padding: 8px 14px;
+      max-width: 100%;
+      box-sizing: border-box;
+      line-height: 1.4;
+      border-radius: 10px;
+      overflow-x: auto;
+      overflow-y: visible;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: rgba(99, 102, 241, 0.16);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+    }
+    html[data-theme="light"] .formula-pill {
+      color: #4338ca;
+      background: rgba(79, 70, 229, 0.1);
+    }
+    .formula-pill-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    html[data-theme="light"] .formula-pill-emerald {
+      color: #047857;
+      background: rgba(5, 150, 105, 0.1);
+    }
+    .formula-pill-cyan {
+      background: rgba(6, 182, 212, 0.16);
+      color: #22d3ee;
+      border-color: rgba(6, 182, 212, 0.35);
+    }
+    html[data-theme="light"] .formula-pill-cyan {
+      color: #0e7490;
+      background: rgba(8, 145, 178, 0.1);
+    }
+    .formula-pill-amber {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    html[data-theme="light"] .formula-pill-amber {
+      color: #b45309;
+      background: rgba(217, 119, 6, 0.1);
+    }
+    .formula-pill .frac {
+      font-size: 0.85em;
+    }
+    .formula-pill .sqrt-body {
+      padding: 2px 4px 0 3px;
+    }
+
+    /* ==================== LABOROK ÉS CANVAS ==================== */
+    .lab-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .lab-canvas-wrap {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--canvas-bg);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 290px;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .slider-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .slider-val { color: var(--brand-2); }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--brand);
+      cursor: pointer;
+    }
+
+    .readout-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .readout-lbl { font-size: 0.72rem; color: var(--text-muted); }
+    .readout-num { font-size: 0.92rem; font-weight: 800; margin-top: 2px; }
+
+    /* ==================== TÁBLÁZAT ==================== */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; min-width: 600px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+
+    /* ==================== KIDOLGOZOTT FELADATOK ==================== */
+    .task-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .task-body { flex: 1; min-width: 240px; }
+    .solution-box {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+      color: var(--text-sec);
+      flex-direction: column;
+      gap: 10px;
+    }
+    .solution-box.open { display: flex; }
+    .answer-banner {
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    /* ==================== GYAKORLÓ ÉS TESZT ==================== */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .drill-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .opt-correct { background: rgba(16, 185, 129, 0.2) !important; border-color: var(--emerald) !important; color: var(--emerald) !important; }
+    .opt-wrong { background: rgba(244, 63, 94, 0.2) !important; border-color: var(--rose) !important; color: var(--rose) !important; }
+    .fb-box { margin-top: 10px; padding: 10px 13px; border-radius: 10px; font-size: 0.86rem; border: 1px solid var(--border); }
+    .fb-ok { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); color: var(--emerald); }
+    .fb-err { background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.35); color: var(--rose); }
+
+    /* ==================== MODÁLOK ==================== */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .modal-head {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .text-sec { color: var(--text-sec); }
+    .text-muted { color: var(--text-muted); }
+    .text-emerald { color: var(--emerald); }
+    .text-indigo { color: var(--brand-2); }
+    .text-amber { color: var(--amber); }
+    .text-cyan { color: var(--cyan); }
+    .text-rose { color: var(--rose); }
+  </style>
+</head>
+<body>
+
+  <!-- MOBIL FELSŐ SÁV -->
+  <header class="mobile-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button type="button" class="btn btn-sm" id="mobileMenuBtn" aria-label="Menü">☰</button>
+      <div>
+        <div style="font-size:0.72rem;font-weight:700;color:var(--brand-2);">12. évfolyam • Fizika</div>
+        <div style="font-size:0.9rem;font-weight:800;">VI. Váltakozó áram</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="mobileProgPct" style="font-size:0.78rem;font-weight:800;color:var(--emerald);">0%</span>
+      <button type="button" class="btn btn-primary btn-sm" onclick="openModal('formulaModal')">Képletek</button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeMobileMenu()"></div>
+
+  <div class="app-shell">
+    <!-- BAL OLDALI OLDALSÁV -->
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <span class="badge">12. évfolyam • Fizika</span>
+        <div class="sidebar-title">VI. Váltakozó áram</div>
+        <div class="sidebar-sub">Érettségi Felkészítő és Labor</div>
+
+        <div class="progress-card">
+          <div class="progress-head">
+            <span>Összesített haladás</span>
+            <span id="sidebarProgPct" class="text-indigo">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="sidebarProgBar"></div>
+          </div>
+          <div class="progress-detail" id="sidebarProgDetail">1/7 modul • 0/5 labor</div>
+        </div>
+
+        <nav class="nav-list" id="sidebarNav" aria-label="Modulok"></nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button type="button" class="btn btn-primary btn-full" onclick="openModal('formulaModal')">
+          <span>📖</span><span>Képletgyűjtemény</span>
+        </button>
+        <div class="sidebar-row">
+          <button type="button" class="btn btn-sm" id="themeBtn" onclick="toggleTheme()">☀️ Világos mód</button>
+          <button type="button" class="btn btn-sm" id="fontBtn" onclick="toggleFont()">Betű: Normál</button>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm btn-full" onclick="openModal('resetModal')">
+          ↺ Előrehaladás nullázása
+        </button>
+      </div>
+    </aside>
+
+    <!-- FŐ TARTALOM -->
+    <main class="main-content">
+
+      <!-- ==================== 0. MODUL: ÉRETTSÉGI TÉRKÉP ==================== -->
+      <section id="module-0" class="module-section active">
+        <div class="hero-card">
+          <span class="badge">Fizika érettségi ismétlő • 12. évfolyam</span>
+          <h1 style="font-size:clamp(1.6rem,3.2vw,2.4rem);font-weight:800;line-height:1.2;margin:14px 0 12px;letter-spacing:-0.02em;">
+            VI. A váltakozó áram – Érettségi Felkészítő és Interaktív Labor
+          </h1>
+          <p class="text-sec" style="max-width:740px;margin-bottom:22px;font-size:0.96rem;">
+            Ismételd át rendszerezetten a váltakozó áram, a soros RLC-körök, a transzformátor, valamint a generátorok és motorok teljes 12. évfolyamos érettségi anyagát! Interaktív szimulációkkal, „Nő / Csökken / Nem változik” gyorsgyakorlóval, lépésről lépésre kidolgozott példákkal és azonnali visszajelzést adó tesztekkel készülhetsz fel magabiztosan.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button type="button" class="btn btn-primary" onclick="goToModule(1)">1. modul indítása →</button>
+            <button type="button" class="btn btn-emerald" onclick="goToPractice('drill')">Nő / Csökken / Nem változik</button>
+            <button type="button" class="btn" onclick="goToPractice('test')">Ugrás az érettségi teszthez</button>
+          </div>
+        </div>
+
+        <!-- 3 KPI kártya -->
+        <div class="grid-3">
+          <div class="card">
+            <div class="kpi-label">Áttekintett modulok</div>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span class="kpi-val text-indigo" id="kpiModules">1</span>
+              <span class="text-muted" style="font-size:0.86rem;">/ 7 szakasz</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Kipróbált szimulációk</div>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span class="kpi-val text-cyan" id="kpiLabs">0</span>
+              <span class="text-muted" style="font-size:0.86rem;">/ 5 labor</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Érettségi teszt eredmény</div>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span class="kpi-val text-emerald" id="kpiTest">—</span>
+              <span class="text-muted" style="font-size:0.86rem;">/ 10 pont</span>
+            </div>
+            <div class="text-muted" style="font-size:0.78rem;margin-top:4px;">
+              Gyorsgyakorló: <strong id="kpiDrill" style="color:var(--text-main);">—</strong> / 10
+            </div>
+          </div>
+        </div>
+
+        <!-- Tanulási célok -->
+        <div class="card goal-box">
+          <h2 style="font-size:1.05rem;font-weight:800;">🎯 Tanulási célok (érettségire történő ismétlés)</h2>
+          <ul>
+            <li>A szinuszos váltakozó feszültség és áram időfüggvényének, periódusidejének, körfrekvenciájának és effektív értékének biztos alkalmazása.</li>
+            <li>A váltakozó áram hatásainak, az érintésvédelemnek, valamint a látszólagos, hatásos és meddő teljesítménynek a pontos értelmezése.</li>
+            <li>Az ohmos, induktív és kapacitív ellenállás frekvenciafüggésének, fázisviszonyainak és a soros RLC-kör rezonanciájának átlátása.</li>
+            <li>A transzformátor működésének, távvezetéki veszteségcsökkentő szerepének és a váltakozó áramú gépek (generátorok és motorok) elvének magabiztos ismertetése.</li>
+          </ul>
+        </div>
+
+        <!-- 5 áttekintő modulkártya -->
+        <div class="grid-2">
+          <button type="button" class="card overview-card" onclick="goToModule(1)">
+            <div class="overview-top">
+              <strong style="font-size:1rem;">1. Váltakozó feszültség előállítása és jellemzése</strong>
+              <span class="formula-pill">U<sub>eff</sub> = <span class="frac"><span class="frac-num">U<sub>max</sub></span><span class="frac-den"><span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 12 20" preserveAspectRatio="none"><path d="M1 11 L4.5 18.5 L11 1" fill="none" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span></span></span>
+            </div>
+            <p class="text-sec" style="font-size:0.86rem;">Homogén mágneses mezőben forgó vezetőkeret, szinuszos időfüggvény, periódusidő, frekvencia, körfrekvencia és effektív érték.</p>
+          </button>
+
+          <button type="button" class="card overview-card" onclick="goToModule(2)">
+            <div class="overview-top">
+              <strong style="font-size:1rem;">2. Hatások, érintésvédelem és teljesítmény</strong>
+              <span class="formula-pill formula-pill-emerald">P<sub>hatásos</sub> = U<sub>eff</sub> · I<sub>eff</sub> · cos φ</span>
+            </div>
+            <p class="text-sec" style="font-size:0.86rem;">Hő-, mágneses, fény-, kémiai és élettani hatás, kettős szigetelés és védőföldelés, teljesítménytényező és meddő teljesítmény.</p>
+          </button>
+
+          <button type="button" class="card overview-card" onclick="goToModule(3)">
+            <div class="overview-top">
+              <strong style="font-size:1rem;">3. Váltakozó áramú áramkör és soros RLC-kör</strong>
+              <span class="formula-pill formula-pill-cyan">Z = <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 12 20" preserveAspectRatio="none"><path d="M1 11 L4.5 18.5 L11 1" fill="none" stroke="currentColor" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">R<sup>2</sup> + (X<sub>L</sub> − X<sub>C</sub>)<sup>2</sup></span></span></span>
+            </div>
+            <p class="text-sec" style="font-size:0.86rem;">Ohmos, induktív és kapacitív ellenállás, fáziskésés és fázissietés, vektorábrák és a feszültségrezonancia feltétele.</p>
+          </button>
+
+          <button type="button" class="card overview-card" onclick="goToModule(4)">
+            <div class="overview-top">
+              <strong style="font-size:1rem;">4. A transzformátor és az energiaátvitel</strong>
+              <span class="formula-pill formula-pill-amber"><span class="frac"><span class="frac-num">U<sub>p</sub></span><span class="frac-den">U<sub>sz</sub></span></span> = <span class="frac"><span class="frac-num">N<sub>p</sub></span><span class="frac-den">N<sub>sz</sub></span></span></span>
+            </div>
+            <p class="text-sec" style="font-size:0.86rem;">Távvezetéki hőveszteség, Déri, Bláthy és Zipernowsky találmánya, zárt lemezelt vasmag, fel- és letranszformálás.</p>
+          </button>
+
+          <button type="button" class="card overview-card" style="grid-column:1 / -1;" onclick="goToModule(5)">
+            <div class="overview-top">
+              <strong style="font-size:1rem;">5. Váltakozó áramú generátorok és motorok</strong>
+              <span class="formula-pill">n<sub>0</sub> = <span class="frac"><span class="frac-num">f</span><span class="frac-den">p</span></span></span>
+            </div>
+            <p class="text-sec" style="font-size:0.86rem;">Erőművi generátorok állórésze és forgórésze, csillagkapcsolás (400 V és 230 V), forgó mágneses mező, aszinkronmotor (szlip), szinkronmotor és univerzális motor.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== 1. MODUL: VÁLTAKOZÓ FESZÜLTSÉG ==================== -->
+      <section id="module-1" class="module-section">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">1. modul</div>
+            <h2 class="section-title">A váltakozó feszültség előállítása és jellemzése</h2>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="goToModule(2)">Következő modul →</button>
+        </div>
+
+        <div class="card goal-box">
+          <div class="section-kicker">Tanulási célok</div>
+          <ul>
+            <li>Megérted a váltakozó áramú generátor elvét: forgási energiából elektromos energia elektromágneses indukcióval.</li>
+            <li>Biztosan kezeled a T periódusidő, f frekvencia, ω körfrekvencia és α fázisszög összefüggéseit.</li>
+            <li>Értelmezed a hőhatás alapján definiált effektív értéket (U<sub>eff</sub> és I<sub>eff</sub>) és ismered a hazai hálózat adatait (230 V, 50 Hz).</li>
+          </ul>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+            <h3 style="font-size:1.08rem;font-weight:800;">Generátor és szinuszos időfüggvény</h3>
+            <p class="text-sec" style="font-size:0.9rem;">
+              Az olyan, elektromágneses indukció elvén alapuló berendezést, amely forgási energiából elektromos energiát állít elő, <strong>generátornak</strong> nevezzük. Ha homogén mágneses mezőben megforgatunk egy vezetőkeretet, abban indukált váltakozó feszültség jön létre.
+            </p>
+            <div class="card-subtle" style="display:flex;flex-direction:column;gap:8px;font-size:0.88rem;">
+              <div><strong>Periódusidő (T):</strong> egy teljes feszültségváltozási periódus időtartama.</div>
+              <div><strong>Frekvencia (f):</strong> f = <span class="frac"><span class="frac-num">1</span><span class="frac-den">T</span></span></div>
+              <div><strong>Körfrekvencia (ω):</strong> ω = 2 · π · f = <span class="frac"><span class="frac-num">2π</span><span class="frac-den">T</span></span></div>
+              <div><strong>Fázisszög (α):</strong> α = ω · t</div>
+            </div>
+            <div class="card-subtle math-line" style="flex-direction:column;gap:6px;">
+              <div class="text-indigo">U = U<sub>max</sub> · sin(ω · t)</div>
+              <div class="text-emerald">I = I<sub>max</sub> · sin(ω · t)</div>
+            </div>
+          </div>
+
+          <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+            <h3 style="font-size:1.08rem;font-weight:800;">Effektív érték és hazai hálózat</h3>
+            <p class="text-sec" style="font-size:0.9rem;">
+              A váltakozó áram effektív áramerősségén egy olyan <strong>egyenáram</strong> erősségét értjük, amely T idő (vagy annak egész számú többszöröse) alatt ugyanabban a fogyasztóban <strong>ugyanannyi hőt fejleszt</strong>, mintha szinuszos váltakozó áramot használnánk.
+            </p>
+            <div class="grid-2">
+              <div class="card-subtle math-line" style="flex-direction:column;">
+                <span class="text-muted" style="font-size:0.76rem;">Effektív áramerősség</span>
+                <span class="text-emerald">I<sub>eff</sub> = <span class="frac"><span class="frac-num">I<sub>max</sub></span><span class="frac-den"><span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span></span></span>
+              </div>
+              <div class="card-subtle math-line" style="flex-direction:column;">
+                <span class="text-muted" style="font-size:0.76rem;">Effektív feszültség</span>
+                <span class="text-indigo">U<sub>eff</sub> = <span class="frac"><span class="frac-num">U<sub>max</sub></span><span class="frac-den"><span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span></span></span>
+              </div>
+            </div>
+            <div class="card-subtle" style="border-color:rgba(245,158,11,0.4);font-size:0.88rem;">
+              <strong>Hazai hálózat:</strong> effektív feszültsége <strong>230 V</strong> (csúcsértéke 230 · <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span> ≈ 325,3 V), frekvenciája <strong>50 Hz</strong>. A mutatós műszerek a hőhatás alapján értelmezett effektív értéket mérik.
+            </div>
+          </div>
+        </div>
+
+        <!-- 1. INTERAKTÍV LABOR -->
+        <div class="card lab-card">
+          <div class="section-head">
+            <div>
+              <span class="badge badge-cyan">1. Interaktív Labor</span>
+              <h3 style="font-size:1.12rem;font-weight:800;margin-top:4px;">Szinuszos generátor és oszcilloszkóp</h3>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-emerald btn-sm" id="lab1PlayBtn" onclick="toggleLabPlay(1)">⏸ Szünet</button>
+              <button type="button" class="btn btn-sm" onclick="setLab1Preset()">Magyar hálózat (230 V, 50 Hz)</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="slider-box">
+              <div class="slider-head"><span>Csúcsfeszültség (U<sub>max</sub>)</span><span class="slider-val" id="lab1UmaxV">325 V</span></div>
+              <input type="range" id="lab1Umax" min="50" max="500" step="5" value="325" oninput="onLab1Input()">
+            </div>
+            <div class="slider-box">
+              <div class="slider-head"><span>Frekvencia (f)</span><span class="slider-val" id="lab1FreqV">50 Hz</span></div>
+              <input type="range" id="lab1Freq" min="10" max="100" step="5" value="50" oninput="onLab1Input()">
+            </div>
+            <div class="slider-box">
+              <div class="slider-head"><span>Ohmos ellenállás (R)</span><span class="slider-val" id="lab1RV">50 Ω</span></div>
+              <input type="range" id="lab1R" min="10" max="100" step="5" value="50" oninput="onLab1Input()">
+            </div>
+          </div>
+
+          <div class="lab-canvas-wrap">
+            <canvas id="lab1Canvas"></canvas>
+          </div>
+
+          <div class="grid-5">
+            <div class="readout-box"><div class="readout-lbl">Periódusidő (T)</div><div class="readout-num" id="lab1OutT">20,0 ms</div></div>
+            <div class="readout-box"><div class="readout-lbl">Körfrekvencia (ω)</div><div class="readout-num" id="lab1OutW">314,2 rad/s</div></div>
+            <div class="readout-box"><div class="readout-lbl">U<sub>eff</sub></div><div class="readout-num text-emerald" id="lab1OutUeff">229,8 V</div></div>
+            <div class="readout-box"><div class="readout-lbl">I<sub>max</sub> / I<sub>eff</sub></div><div class="readout-num text-cyan" id="lab1OutI">6,5 / 4,6 A</div></div>
+            <div class="readout-box"><div class="readout-lbl">Pillanatnyi U(t)</div><div class="readout-num text-indigo" id="lab1OutUinst">0,0 V</div></div>
+          </div>
+        </div>
+
+        <!-- Kidolgozott feladatok (1. modul) -->
+        <h3 style="font-size:1.15rem;font-weight:800;">Kidolgozott feladatok</h3>
+
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">1. feladat</div>
+              <p style="margin-top:4px;font-weight:600;">
+                Egy generátor által előállított 50 Hz frekvenciájú váltakozó feszültség <span class="frac"><span class="frac-num">1</span><span class="frac-den">600</span></span> s alatt 0 V-ról 78 V-ra nőtt. Mekkora a váltakozó feszültség mérhető (effektív) értéke?
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-1-1', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-1-1" class="solution-box">
+            <div><strong>Adatok:</strong> f = 50 Hz = 50 1/s, t = <span class="frac"><span class="frac-num">1</span><span class="frac-den">600</span></span> s, U<sub>1</sub> = 0 V, U<sub>2</sub> = 78 V. Keresett: U<sub>eff</sub> = ?</div>
+            <div><strong>1. A fázisszög kiszámítása:</strong> α = ω · t = 2π · f · t = 2π · 50 · <span class="frac"><span class="frac-num">1</span><span class="frac-den">600</span></span> = <span class="frac"><span class="frac-num">π</span><span class="frac-den">6</span></span> rad = 30°.</div>
+            <div><strong>2. A csúcsfeszültség (U<sub>max</sub>) meghatározása:</strong> U = U<sub>max</sub> · sin α → U<sub>max</sub> = <span class="frac"><span class="frac-num">U</span><span class="frac-den">sin α</span></span> = <span class="frac"><span class="frac-num">78 V</span><span class="frac-den">0,5</span></span> = 156 V.</div>
+            <div><strong>3. Az effektív feszültség:</strong> U<sub>eff</sub> = <span class="frac"><span class="frac-num">U<sub>max</sub></span><span class="frac-den"><span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span></span> = <span class="frac"><span class="frac-num">156 V</span><span class="frac-den"><span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span></span> = <strong>110,3 V</strong>.</div>
+            <div class="answer-banner">Válasz: A váltakozó feszültség mérhető (effektív) értéke 110,3 V.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">2. feladat</div>
+              <p style="margin-top:4px;font-weight:600;">
+                Egy generátor olyan váltakozó áramot állít elő, amelynek csúcsfeszültsége 500 V, és egy fél periódus alatt kétszer is 250 · <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span> V-os feszültséget ad, amelyek között <span class="frac"><span class="frac-num">1</span><span class="frac-den">300</span></span> s telik el. Mekkora a generátor fordulatszáma?
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-1-2', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-1-2" class="solution-box">
+            <div><strong>Adatok:</strong> U<sub>max</sub> = 500 V, U = 250 · <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span> V, Δt = <span class="frac"><span class="frac-num">1</span><span class="frac-den">300</span></span> s. Keresett: f = ?</div>
+            <div><strong>1. Fázisszögek meghatározása:</strong> sin α = <span class="frac"><span class="frac-num">250 · <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span><span class="frac-den">500</span></span> = <span class="frac"><span class="frac-num"><span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span><span class="frac-den">2</span></span> → α<sub>1</sub> = <span class="frac"><span class="frac-num">π</span><span class="frac-den">4</span></span> (45°) és α<sub>2</sub> = <span class="frac"><span class="frac-num">3π</span><span class="frac-den">4</span></span> (135°).</div>
+            <div><strong>2. Körfrekvencia:</strong> Δα = α<sub>2</sub> − α<sub>1</sub> = <span class="frac"><span class="frac-num">π</span><span class="frac-den">2</span></span> = ω · <span class="frac"><span class="frac-num">1</span><span class="frac-den">300</span></span> s → ω = 150π 1/s.</div>
+            <div><strong>3. Fordulatszám (frekvencia):</strong> f = <span class="frac"><span class="frac-num">ω</span><span class="frac-den">2π</span></span> = <span class="frac"><span class="frac-num">150π</span><span class="frac-den">2π</span></span> = <strong>75 Hz = 75 1/s</strong>.</div>
+            <div class="answer-banner">Válasz: A generátor fordulatszáma 75 1/s (75 Hz).</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. MODUL: HATÁSOK ÉS TELJESÍTMÉNY ==================== -->
+      <section id="module-2" class="module-section">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">2. modul</div>
+            <h2 class="section-title">A váltakozó áram hatásai és teljesítménye</h2>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="goToModule(3)">Következő modul →</button>
+        </div>
+
+        <div class="card goal-box">
+          <div class="section-kicker">Tanulási célok</div>
+          <ul>
+            <li>Összehasonlítod a váltakozó áram és az egyenáram hatásait (hő-, mágneses, fény-, kémiai és élettani hatás).</li>
+            <li>Ismerteted az érintésvédelmi megoldásokat (kettős szigetelés és védőföldelés sárga-zöld vezetékkel).</li>
+            <li>Kiszámítod a látszólagos, hatásos és meddő teljesítményt, valamint értelmezed a cos φ teljesítménytényezőt.</li>
+          </ul>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <strong class="text-amber">🔥 Hőhatás</strong>
+            <p class="text-sec" style="font-size:0.86rem;margin-top:6px;">Az elektronok rezgőmozgást végeznek, rugalmatlanul ütköznek az atomtörzsekkel, így hő fejlődik. Ez teszi lehetővé az effektív érték meghatározását.</p>
+          </div>
+          <div class="card">
+            <strong class="text-cyan">🧲 Mágneses hatás</strong>
+            <p class="text-sec" style="font-size:0.86rem;margin-top:6px;">A mágneses mező nagysága és iránya változik, a pólusok cserélődnek. Az iránytű tehetetlensége miatt nem tér ki, de a vastárgyakat magához vonzza.</p>
+          </div>
+          <div class="card">
+            <strong class="text-indigo">💡 Fényhatás és ⚗️ Kémiai hatás</strong>
+            <p class="text-sec" style="font-size:0.86rem;margin-top:6px;">Fényhatása van. Kémiai hatásnál a pólusok cserélődése miatt (anódból katód, katódból anód lesz) <strong>elektrolízisre alkalmatlan</strong>.</p>
+          </div>
+        </div>
+
+        <div class="card" style="border-left:4px solid var(--rose);">
+          <strong class="text-rose">⚡ Élettani hatás és érintésvédelem</strong>
+          <p class="text-sec" style="font-size:0.9rem;margin-top:6px;">
+            A váltakozó áram veszélyesebb az azonos feszültségű egyenáramnál, mert frekvenciája befolyásolja a szívverést és szívmegállást okozhat. A 230 V-os hálózat életveszélyes, érintése tilos! Érintésvédelem: <strong>kettős szigetelés</strong> és <strong>védőföldelés</strong> (sárga-zöld vezeték, amely a fémrészeket a konnektor alsó és felső fémlemezein keresztül földeli).
+          </p>
+        </div>
+
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <h3 style="font-size:1.08rem;font-weight:800;">A váltakozó áram teljesítménye</h3>
+          <p class="text-sec" style="font-size:0.9rem;">
+            Ohmos ellenálláson nincs fáziseltolódás (φ = 0), így P<sub>hatásos</sub> = U<sub>eff</sub> · I<sub>eff</sub> és W = P<sub>hatásos</sub> · t. Tekercs vagy kondenzátor jelenlétében φ fáziseltolódás lép fel (cos φ a teljesítménytényező):
+          </p>
+          <div class="grid-3">
+            <div class="card-subtle math-line" style="flex-direction:column;">
+              <span class="text-muted" style="font-size:0.76rem;">Látszólagos teljesítmény</span>
+              <span class="text-indigo">P<sub>látszólagos</sub> = U<sub>eff</sub> · I<sub>eff</sub></span>
+            </div>
+            <div class="card-subtle math-line" style="flex-direction:column;">
+              <span class="text-muted" style="font-size:0.76rem;">Hatásos teljesítmény</span>
+              <span class="text-emerald">P<sub>hatásos</sub> = U<sub>eff</sub> · I<sub>eff</sub> · cos φ</span>
+            </div>
+            <div class="card-subtle math-line" style="flex-direction:column;">
+              <span class="text-muted" style="font-size:0.76rem;">Meddő teljesítmény</span>
+              <span class="text-amber">P<sub>meddő</sub> = U<sub>eff</sub> · I<sub>eff</sub> · sin φ</span>
+            </div>
+          </div>
+          <div class="text-sec" style="font-size:0.88rem;text-align:center;">
+            Pitagorasz-összefüggés: <strong>(P<sub>látszólagos</sub>)<sup>2</sup> = (P<sub>hatásos</sub>)<sup>2</sup> + (P<sub>meddő</sub>)<sup>2</sup></strong>. A meddő teljesítménynél az energia a forrás és a fogyasztó között ide-oda áramlik, nem alakul hasznos munkává.
+          </div>
+        </div>
+
+        <!-- 2. INTERAKTÍV LABOR -->
+        <div class="card lab-card">
+          <div class="section-head">
+            <div>
+              <span class="badge badge-cyan">2. Interaktív Labor</span>
+              <h3 style="font-size:1.12rem;font-weight:800;margin-top:4px;">Teljesítményháromszög és pillanatnyi teljesítmény</h3>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-emerald btn-sm" id="lab2PlayBtn" onclick="toggleLabPlay(2)">⏸ Szünet</button>
+              <button type="button" class="btn btn-sm" onclick="setLab2Preset(0)">Ohmos (0°)</button>
+              <button type="button" class="btn btn-sm" onclick="setLab2Preset(25.8)">Villanymotor (25,8°)</button>
+              <button type="button" class="btn btn-sm" onclick="setLab2Preset(90)">Ideális tekercs (90°)</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="slider-box">
+              <div class="slider-head"><span>U<sub>eff</sub></span><span class="slider-val" id="lab2UV">230 V</span></div>
+              <input type="range" id="lab2U" min="100" max="400" step="5" value="230" oninput="onLab2Input()">
+            </div>
+            <div class="slider-box">
+              <div class="slider-head"><span>I<sub>eff</sub></span><span class="slider-val" id="lab2IV">2,5 A</span></div>
+              <input type="range" id="lab2I" min="0.5" max="15" step="0.1" value="2.5" oninput="onLab2Input()">
+            </div>
+            <div class="slider-box">
+              <div class="slider-head"><span>Fázisszög (φ)</span><span class="slider-val" id="lab2PhiV">25,8°</span></div>
+              <input type="range" id="lab2Phi" min="0" max="90" step="0.2" value="25.8" oninput="onLab2Input()">
+            </div>
+          </div>
+
+          <div class="lab-canvas-wrap">
+            <canvas id="lab2Canvas"></canvas>
+          </div>
+
+          <div class="grid-4">
+            <div class="readout-box"><div class="readout-lbl">Teljesítménytényező (cos φ)</div><div class="readout-num" id="lab2OutCos">0,90</div></div>
+            <div class="readout-box"><div class="readout-lbl">P<sub>látszólagos</sub></div><div class="readout-num text-indigo" id="lab2OutPl">575,0 W</div></div>
+            <div class="readout-box"><div class="readout-lbl">P<sub>hatásos</sub></div><div class="readout-num text-emerald" id="lab2OutPh">517,7 W</div></div>
+            <div class="readout-box"><div class="readout-lbl">P<sub>meddő</sub></div><div class="readout-num text-amber" id="lab2OutPm">250,3 W</div></div>
+          </div>
+        </div>
+
+        <!-- Kidolgozott feladatok (2. modul) -->
+        <h3 style="font-size:1.15rem;font-weight:800;">Kidolgozott feladatok</h3>
+
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">1. feladat – Merülőforraló</div>
+              <p style="margin-top:4px;font-weight:600;">
+                A 230 V-os váltakozó árammal működtetett merülőforralón az áramerősség effektív értéke 6,5 A. Mekkora a hatásos teljesítmény? Mekkora hőmennyiség melegíti a vizet, és mennyi fordítódik a konyha melegítésére 2 perc alatt, ha a hatásfoka 0,8?
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-2-1', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-2-1" class="solution-box">
+            <div><strong>Adatok:</strong> U<sub>eff</sub> = 230 V, I<sub>eff</sub> = 6,5 A, t = 2 perc = 120 s, η = 0,8.</div>
+            <div><strong>1. Hatásos teljesítmény:</strong> P<sub>hatásos</sub> = U<sub>eff</sub> · I<sub>eff</sub> = 230 V · 6,5 A = <strong>1495 W</strong>.</div>
+            <div><strong>2. Az áram munkája:</strong> W = P<sub>hatásos</sub> · t = 1495 W · 120 s = 179 400 J.</div>
+            <div><strong>3. Hőmennyiségek:</strong> Q<sub>víz</sub> = 0,8 · 179 400 J = <strong>143 520 J</strong>; Q<sub>konyha</sub> = 0,2 · 179 400 J = <strong>35 880 J</strong>.</div>
+            <div class="answer-banner">Válasz: P<sub>hatásos</sub> = 1495 W, Q<sub>víz</sub> = 143 520 J, Q<sub>konyha</sub> = 35 880 J.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">2. feladat – Szivattyú</div>
+              <p style="margin-top:4px;font-weight:600;">
+                A 230 V-os hálózatról működő szivattyú percenként 80 liter vizet hoz fel a 8,5 m mély kútból. A szivattyú hatásfoka 0,2, a motor teljesítménytényezője 0,9. A szivattyút 40 percig üzemeltetjük. a) Mekkora a hasznos mechanikai munka? b) Mekkora a hasznos és az összes teljesítmény? c) Mekkora az effektív áramerősség?
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-2-2', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-2-2" class="solution-box">
+            <div><strong>Adatok:</strong> U<sub>eff</sub> = 230 V, t = 40 perc = 2400 s, h = 8,5 m, η = 0,2, cos φ = 0,9, V = 80 l · 40 = 3,2 m<sup>3</sup>, ρ = 1000 kg/m<sup>3</sup>.</div>
+            <div><strong>a) Hasznos munka:</strong> m = ρ · V = 3200 kg → W<sub>h</sub> = m · g · h = 3200 · 10 · 8,5 = <strong>272 000 J</strong>.</div>
+            <div><strong>b) Teljesítmények:</strong> P<sub>h</sub> = <span class="frac"><span class="frac-num">272 000 J</span><span class="frac-den">2400 s</span></span> = <strong>113,3 W</strong>; P<sub>ö</sub> = <span class="frac"><span class="frac-num">113,3 W</span><span class="frac-den">0,2</span></span> = <strong>567 W</strong>.</div>
+            <div><strong>c) Effektív áram:</strong> I<sub>eff</sub> = <span class="frac"><span class="frac-num">P<sub>ö</sub></span><span class="frac-den">U<sub>eff</sub> · cos φ</span></span> = <span class="frac"><span class="frac-num">567 W</span><span class="frac-den">230 V · 0,9</span></span> = <strong>2,74 A</strong>.</div>
+            <div class="answer-banner">Válasz: a) 272 000 J, b) 113,3 W és 567 W, c) 2,74 A.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">3. feladat – Váltakozó áramú motor</div>
+              <p style="margin-top:4px;font-weight:600;">
+                A 230 V-os hálózatról működtetett váltakozó áramú motor áramfelvétele 2,5 A. A fáziseltolódás 25,8°. a) Mekkora a teljesítménytényező? b) Mekkora a látszólagos, a hatásos és a meddő teljesítmény? c) Ellenőrizzük a Pitagorasz-tételt!
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-2-3', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-2-3" class="solution-box">
+            <div><strong>a) Teljesítménytényező:</strong> cos 25,8° = <strong>0,9</strong>.</div>
+            <div><strong>b) Teljesítmények:</strong> P<sub>látszólagos</sub> = 230 · 2,5 = <strong>575 W</strong>; P<sub>hatásos</sub> = 575 · 0,9 = <strong>517,5 W</strong>; P<sub>meddő</sub> = 575 · sin 25,8° = <strong>250,26 W</strong>.</div>
+            <div><strong>c) Pitagorasz-tétel:</strong> <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">517,5<sup>2</sup> + 250,26<sup>2</sup></span></span> ≈ 575 W = P<sub>látszólagos</sub>.</div>
+            <div class="answer-banner">Válasz: cos φ = 0,9; P<sub>látszólagos</sub> = 575 W; P<sub>hatásos</sub> = 517,5 W; P<sub>meddő</sub> = 250,26 W.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. MODUL: ÁRAMKÖR ÉS SOROS RLC ==================== -->
+      <section id="module-3" class="module-section">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">3. modul</div>
+            <h2 class="section-title">A váltakozó áramú áramkör és a soros RLC-kör</h2>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="goToModule(4)">Következő modul →</button>
+        </div>
+
+        <div class="card goal-box">
+          <div class="section-kicker">Tanulási célok</div>
+          <ul>
+            <li>Megkülönbözteted az ohmos ellenállás (R), az ideális tekercs (X<sub>L</sub>) és a kondenzátor (X<sub>C</sub>) viselkedését egyen- és váltakozó áramnál.</li>
+            <li>Kiszámítod a soros RLC-kör Z impedanciáját, φ fáziseltolódását és a kapocsfeszültséget.</li>
+            <li>Értelmezed a feszültségrezonancia (X<sub>L</sub> = X<sub>C</sub>) feltételét és következményeit.</li>
+          </ul>
+        </div>
+
+        <div class="card table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Elem</th>
+                <th>Egyenárammal</th>
+                <th>Váltakozó áramú ellenállás (Ω)</th>
+                <th>Fázisviszony</th>
+                <th>Időfüggvény</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Ohmos ellenállás (R)</strong></td>
+                <td>Azonos fényerő, azonos ellenállás</td>
+                <td>Z = R = <span class="frac"><span class="frac-num">U<sub>eff</sub></span><span class="frac-den">I<sub>eff</sub></span></span></td>
+                <td>Azonos fázisban (φ = 0°)</td>
+                <td>I = I<sub>max</sub> · sin(ωt)</td>
+              </tr>
+              <tr>
+                <td><strong>Ideális tekercs (L)</strong></td>
+                <td>Csak a huzal ohmos ellenállása</td>
+                <td>X<sub>L</sub> = L · ω = L · 2πf</td>
+                <td>Áram 90°-ot késik (φ = +90°)</td>
+                <td>I = I<sub>max</sub> · sin(ωt − <span class="frac"><span class="frac-num">π</span><span class="frac-den">2</span></span>)</td>
+              </tr>
+              <tr>
+                <td><strong>Kondenzátor (C)</strong></td>
+                <td>Szakadás (izzó nem világít)</td>
+                <td>X<sub>C</sub> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">C · ω</span></span> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">C · 2πf</span></span></td>
+                <td>Áram 90°-ot siet (φ = −90°)</td>
+                <td>I = I<sub>max</sub> · sin(ωt + <span class="frac"><span class="frac-num">π</span><span class="frac-den">2</span></span>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card grid-2">
+          <div class="card-subtle" style="display:flex;flex-direction:column;gap:8px;font-size:0.9rem;">
+            <div><strong>Impedancia:</strong> Z = <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">R<sup>2</sup> + (X<sub>L</sub> − X<sub>C</sub>)<sup>2</sup></span></span></div>
+            <div><strong>Fáziseltolódás:</strong> tg φ = <span class="frac"><span class="frac-num">X<sub>L</sub> − X<sub>C</sub></span><span class="frac-den">R</span></span></div>
+          </div>
+          <div class="card-subtle" style="display:flex;flex-direction:column;gap:8px;font-size:0.9rem;">
+            <div><strong>Kapocsfeszültség:</strong> U<sub>k</sub> = <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">(U<sub>L</sub> − U<sub>C</sub>)<sup>2</sup> + U<sub>R</sub><sup>2</sup></span></span></div>
+            <div><strong>Feszültségrezonancia:</strong> X<sub>L</sub> = X<sub>C</sub> → Z = R (min.), φ = 0°.</div>
+          </div>
+        </div>
+
+        <!-- 3. INTERAKTÍV LABOR -->
+        <div class="card lab-card">
+          <div class="section-head">
+            <div>
+              <span class="badge badge-cyan">3. Interaktív Labor</span>
+              <h3 style="font-size:1.12rem;font-weight:800;margin-top:4px;">Soros RLC-kör, vektordiagram és kétsugaras oszcilloszkóp</h3>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-emerald btn-sm" id="lab3PlayBtn" onclick="toggleLabPlay(3)">⏸ Szünet</button>
+              <button type="button" class="btn btn-sm" id="lab3VecModeBtn" onclick="toggleLab3VecMode()">Vektorábra: Z (Ω)</button>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button type="button" class="btn btn-emerald btn-sm" onclick="setLab3Preset('res')">Rezonancia (X<sub>L</sub> = X<sub>C</sub>)</button>
+            <button type="button" class="btn btn-sm" onclick="setLab3Preset('rc')">1. példa (RC-kör)</button>
+            <button type="button" class="btn btn-sm" onclick="setLab3Preset('rl')">2. példa (RL-kör)</button>
+            <button type="button" class="btn btn-sm" onclick="setLab3Preset('meas')">Mérési feladat (24 V, 20 Ω, 0,5 H, 15 µF)</button>
+          </div>
+
+          <div class="grid-5">
+            <div class="slider-box"><div class="slider-head"><span>U<sub>eff</sub></span><span class="slider-val" id="lab3UV">230 V</span></div><input type="range" id="lab3U" min="12" max="230" step="2" value="230" oninput="onLab3Input()"></div>
+            <div class="slider-box"><div class="slider-head"><span>Frekvencia (f)</span><span class="slider-val" id="lab3FV">50 Hz</span></div><input type="range" id="lab3F" min="10" max="200" step="1" value="50" oninput="onLab3Input()"></div>
+            <div class="slider-box"><div class="slider-head"><span>R</span><span class="slider-val" id="lab3RV">80 Ω</span></div><input type="range" id="lab3R" min="10" max="200" step="1" value="80" oninput="onLab3Input()"></div>
+            <div class="slider-box"><div class="slider-head"><span>L</span><span class="slider-val" id="lab3LV">0,50 H</span></div><input type="range" id="lab3L" min="0" max="1" step="0.01" value="0.5" oninput="onLab3Input()"></div>
+            <div class="slider-box"><div class="slider-head"><span>C</span><span class="slider-val" id="lab3CV">20 µF</span></div><input type="range" id="lab3C" min="5" max="100" step="1" value="20" oninput="onLab3Input()"></div>
+          </div>
+
+          <div class="lab-canvas-wrap">
+            <canvas id="lab3Canvas"></canvas>
+          </div>
+
+          <div class="grid-4">
+            <div class="readout-box"><div class="readout-lbl">X<sub>L</sub> / X<sub>C</sub></div><div class="readout-num" id="lab3OutX">—</div></div>
+            <div class="readout-box"><div class="readout-lbl">Impedancia (Z) és I<sub>eff</sub></div><div class="readout-num text-indigo" id="lab3OutZI">—</div></div>
+            <div class="readout-box"><div class="readout-lbl">Fázisszög (φ) és jelleg</div><div class="readout-num text-emerald" id="lab3OutPhi">—</div></div>
+            <div class="readout-box"><div class="readout-lbl">U<sub>R</sub> / U<sub>L</sub> / U<sub>C</sub></div><div class="readout-num text-amber" id="lab3OutUs">—</div></div>
+          </div>
+        </div>
+
+        <!-- Kidolgozott feladatok (3. modul) -->
+        <h3 style="font-size:1.15rem;font-weight:800;">Kidolgozott feladatok</h3>
+
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">1. feladat – Soros RC-kör</div>
+              <p style="margin-top:4px;font-weight:600;">
+                Egy kondenzátort és egy 80 Ω-os ohmikus ellenállást sorba kapcsolunk 230 V-os, 50 Hz-es hálózati feszültségre. Az áramkör eredő ellenállása 100 Ω. a) Mekkora a kondenzátor kapacitív ellenállása és kapacitása? b) Mekkora az effektív áramerősség? c) Mekkora a fáziseltolódás?
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-3-1', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-3-1" class="solution-box">
+            <div><strong>a) X<sub>C</sub> és C:</strong> Z = <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">X<sub>C</sub><sup>2</sup> + R<sup>2</sup></span></span> → 100 = <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">X<sub>C</sub><sup>2</sup> + 80<sup>2</sup></span></span> → X<sub>C</sub> = <strong>60 Ω</strong>.<br>
+            C = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2π · f · X<sub>C</sub></span></span> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">2π · 50 · 60</span></span> = 5,31 · 10<sup>−5</sup> F = <strong>53,1 µF</strong>.</div>
+            <div><strong>b) Effektív áram:</strong> I<sub>eff</sub> = <span class="frac"><span class="frac-num">U<sub>eff</sub></span><span class="frac-den">Z</span></span> = <span class="frac"><span class="frac-num">230 V</span><span class="frac-den">100 Ω</span></span> = <strong>2,3 A</strong>.</div>
+            <div><strong>c) Fáziseltolódás:</strong> tg φ = <span class="frac"><span class="frac-num">−60</span><span class="frac-den">80</span></span> → φ = <strong>−36,87°</strong> (az áram 36,87°-kal siet).</div>
+            <div class="answer-banner">Válasz: a) X<sub>C</sub> = 60 Ω, C = 53,1 µF; b) I<sub>eff</sub> = 2,3 A; c) φ = −36,87°.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">2. feladat – Soros RL-kör</div>
+              <p style="margin-top:4px;font-weight:600;">
+                A 230 V-os, 50 Hz-es hálózati feszültségre sorosan kapcsolunk egy ohmos ellenállást és egy 0,6 H önindukciójú tekercset. A fáziskülönbség 55°. a) Mekkora az induktív ellenállás? b) Mekkora az ohmos ellenállás?
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-3-2', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-3-2" class="solution-box">
+            <div><strong>a) Induktív ellenállás:</strong> X<sub>L</sub> = L · 2π · f = 0,6 H · 2π · 50 Hz = <strong>188,5 Ω</strong>.</div>
+            <div><strong>b) Ohmos ellenállás:</strong> tg φ = <span class="frac"><span class="frac-num">X<sub>L</sub></span><span class="frac-den">R</span></span> → R = <span class="frac"><span class="frac-num">188,5 Ω</span><span class="frac-den">tg 55°</span></span> = <strong>131,99 Ω</strong>.</div>
+            <div class="answer-banner">Válasz: a) X<sub>L</sub> = 188,5 Ω; b) R = 131,99 Ω.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. MODUL: A TRANSZFORMÁTOR ==================== -->
+      <section id="module-4" class="module-section">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">4. modul</div>
+            <h2 class="section-title">A transzformátor</h2>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="goToModule(5)">Következő modul →</button>
+        </div>
+
+        <div class="card goal-box">
+          <div class="section-kicker">Tanulási célok</div>
+          <ul>
+            <li>Megindokolod a távvezetéki hőveszteség (P = I<sup>2</sup> · R) csökkentését a feszültség feltranszformálásával.</li>
+            <li>Ismerteted a transzformátor felépítését (zárt, lemezelt vasmag) és magyar feltalálóit (Déri, Bláthy, Zipernowsky).</li>
+            <li>Alkalmazod a transzformátor egyenleteit és ismered a hazai hálózat feszültséglépcsőit.</li>
+          </ul>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;font-size:0.9rem;">
+            <h3 style="font-size:1.05rem;font-weight:800;">Hőveszteség és felépítés</h3>
+            <p class="text-sec">A távvezetékben a hőveszteség <strong>P = I<sup>2</sup> · R</strong> (Q = I<sup>2</sup> · R · t). Az áramerősség felezése a veszteséget negyedére (75%-kal) csökkenti.</p>
+            <p class="text-sec">1885-ben <strong>Déri Miksa, Bláthy Ottó</strong> (a „villanyóra” megalkotója is) és <strong>Zipernowsky Károly</strong> a Ganz-gyárban alkotta meg a zárt vasmagú transzformátort.</p>
+            <div class="card-subtle" style="font-size:0.84rem;">
+              <strong>Zárt, lemezelt vasmag:</strong> az indukcióvonalak zárt vezetése, illetve az örvényáramok és a hőveszteség csökkentése. Egyenárammal <strong>nem működik</strong>, és a <strong>frekvencia nem változik</strong>!
+            </div>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column;gap:10px;font-size:0.9rem;">
+            <h3 style="font-size:1.05rem;font-weight:800;">Egyenletek és hazai hálózat</h3>
+            <div class="grid-2">
+              <div class="card-subtle math-line"><span class="frac"><span class="frac-num">U<sub>p</sub></span><span class="frac-den">U<sub>sz</sub></span></span> = <span class="frac"><span class="frac-num">N<sub>p</sub></span><span class="frac-den">N<sub>sz</sub></span></span></div>
+              <div class="card-subtle math-line">U<sub>p</sub> · I<sub>p</sub> = U<sub>sz</sub> · I<sub>sz</sub></div>
+            </div>
+            <p class="text-sec">Feltranszformáláskor (N<sub>sz</sub> &gt; N<sub>p</sub>) a feszültség nő, az áram csökken. Letranszformáláskor (N<sub>sz</sub> &lt; N<sub>p</sub>) a feszültség csökken, az áram nő.</p>
+            <div class="card-subtle" style="font-size:0.82rem;font-weight:700;">
+              Hazai lépcsők: 25 kV → 400 kV → 220 kV → 120 kV → 20 kV → 400 V → 230 V
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. INTERAKTÍV LABOR -->
+        <div class="card lab-card">
+          <div class="section-head">
+            <div>
+              <span class="badge badge-cyan">4. Interaktív Labor</span>
+              <h3 style="font-size:1.12rem;font-weight:800;margin-top:4px;">Transzformátor és távvezetéki hőveszteség</h3>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-primary btn-sm" id="lab4AcBtn" onclick="setLab4Current('ac')">Váltakozó áram (~)</button>
+              <button type="button" class="btn btn-sm" id="lab4DcBtn" onclick="setLab4Current('dc')">Egyenáram (=)</button>
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <button type="button" class="btn btn-sm" onclick="setLab4Preset('power')">Erőművi (1:16, 25 kV → 400 kV)</button>
+            <button type="button" class="btn btn-sm" onclick="setLab4Preset('down')">Letranszformálás (230 V → 23 V)</button>
+            <button type="button" class="btn btn-sm" onclick="setLab4Preset('school')">Iskolai mérés (300 → 1200 menet)</button>
+          </div>
+
+          <div class="grid-5">
+            <div class="slider-box"><div class="slider-head"><span>U<sub>p</sub></span><span class="slider-val" id="lab4UpV">2500 V</span></div><input type="range" id="lab4Up" min="10" max="25000" step="10" value="2500" oninput="onLab4Input()"></div>
+            <div class="slider-box"><div class="slider-head"><span>N<sub>p</sub></span><span class="slider-val" id="lab4NpV">200</span></div><input type="range" id="lab4Np" min="100" max="2000" step="50" value="200" oninput="onLab4Input()"></div>
+            <div class="slider-box"><div class="slider-head"><span>N<sub>sz</sub></span><span class="slider-val" id="lab4NszV">3200</span></div><input type="range" id="lab4Nsz" min="100" max="3200" step="50" value="3200" oninput="onLab4Input()"></div>
+            <div class="slider-box"><div class="slider-head"><span>Átvitt P</span><span class="slider-val" id="lab4PV">50 kW</span></div><input type="range" id="lab4P" min="1" max="100" step="1" value="50" oninput="onLab4Input()"></div>
+            <div class="slider-box"><div class="slider-head"><span>R<sub>vez</sub></span><span class="slider-val" id="lab4RV">4 Ω</span></div><input type="range" id="lab4R" min="1" max="20" step="1" value="4" oninput="onLab4Input()"></div>
+          </div>
+
+          <div class="lab-canvas-wrap">
+            <canvas id="lab4Canvas"></canvas>
+          </div>
+
+          <div class="grid-4">
+            <div class="readout-box"><div class="readout-lbl">Szekunder U<sub>sz</sub></div><div class="readout-num text-indigo" id="lab4OutUsz">—</div></div>
+            <div class="readout-box"><div class="readout-lbl">I<sub>p</sub> / I<sub>sz</sub></div><div class="readout-num text-emerald" id="lab4OutI">—</div></div>
+            <div class="readout-box"><div class="readout-lbl">P<sub>veszt</sub> (nélkül / vele)</div><div class="readout-num text-amber" id="lab4OutLoss">—</div></div>
+            <div class="readout-box"><div class="readout-lbl">Üzemmód / Megtakarítás</div><div class="readout-num" id="lab4OutMode">—</div></div>
+          </div>
+        </div>
+
+        <!-- Kidolgozott feladatok (4. modul) -->
+        <h3 style="font-size:1.15rem;font-weight:800;">Kidolgozott feladatok</h3>
+
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">1. feladat – Erőművi feltranszformálás</div>
+              <p style="margin-top:4px;font-weight:600;">
+                Egy erőmű generátora 24 kV feszültséget állít elő. Ezt 400 kV-ra transzformálják fel, majd párhuzamos kapcsolással 15 ágra osztják. Minden ágban 44,8 A erősségű áram lesz. a) Mekkora a primer áram? b) Milyen menetszámaránnyal valósítható meg a transzformálás?
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-4-1', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-4-1" class="solution-box">
+            <div><strong>a) Primer áram:</strong> I<sub>sz</sub> = 15 · 44,8 A = 672 A. Az U<sub>p</sub> · I<sub>p</sub> = U<sub>sz</sub> · I<sub>sz</sub> egyenletből:<br>
+            I<sub>p</sub> = <span class="frac"><span class="frac-num">400 kV · 672 A</span><span class="frac-den">24 kV</span></span> = <strong>11 200 A</strong>. <span class="text-muted">(Megjegyzés: a tankönyv 135. oldalán nyomdai elírásként 420 kV szerepel a számlálóban, amivel 12 320 A jött ki.)</span></div>
+            <div><strong>b) Menetszámarány:</strong> <span class="frac"><span class="frac-num">N<sub>sz</sub></span><span class="frac-den">N<sub>p</sub></span></span> = <span class="frac"><span class="frac-num">400 kV</span><span class="frac-den">24 kV</span></span> = <strong>16,67</strong>.</div>
+            <div class="answer-banner">Válasz: a) I<sub>p</sub> = 11 200 A; b) N<sub>sz</sub> / N<sub>p</sub> = 16,67.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">2. feladat – Hőveszteség és vízmelegítés</div>
+              <p style="margin-top:4px;font-weight:600;">
+                Egy transzformátor két tekercsének menetszáma 150 és 2500. A feszültség letranszformálása után egy 2 A-es izzót üzemeltetünk vele. a) Mekkora a hőveszteség 1 óra alatt a 4 Ω-os távvezetéken? b) Mennyi vizet tudunk ezzel 20 °C-ról 50 °C-ra felmelegíteni?
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-4-2', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-4-2" class="solution-box">
+            <div><strong>a) Primer áram és hőveszteség:</strong> I<sub>p</sub> = 2 A · <span class="frac"><span class="frac-num">150</span><span class="frac-den">2500</span></span> = 0,12 A → Q = I<sub>p</sub><sup>2</sup> · R · t = 0,12<sup>2</sup> · 4 · 3600 = <strong>207,36 J</strong>.</div>
+            <div><strong>b) Víz tömege:</strong> m = <span class="frac"><span class="frac-num">Q</span><span class="frac-den">c · ΔT</span></span> = <span class="frac"><span class="frac-num">207,36 J</span><span class="frac-den">4200 · 30</span></span> = <strong>1,65 g</strong>.</div>
+            <div class="answer-banner">Válasz: a) Q = 207,36 J; b) m = 1,65 g víz.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. MODUL: GENERÁTOROK ÉS MOTOROK ==================== -->
+      <section id="module-5" class="module-section">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">5. modul</div>
+            <h2 class="section-title">Váltakozó áramú generátorok és motorok</h2>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="goToModule(6)">Érettségi gyakorló →</button>
+        </div>
+
+        <div class="card goal-box">
+          <div class="section-kicker">Tanulási célok</div>
+          <ul>
+            <li>Ismerteted az erőművi generátorok felépítését (álló fázistekercsek, forgó elektromágnes) és a csillagkapcsolást (400 V és 230 V).</li>
+            <li>Összehasonlítod az aszinkronmotor, a szinkronmotor és az univerzális motor működését.</li>
+            <li>Értelmezed a forgó mágneses mezőt, a szinkron fordulatszámot és a szlip (csúszás) jelentését.</li>
+          </ul>
+        </div>
+
+        <div class="grid-2">
+          <div class="card" style="font-size:0.9rem;">
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">Generátorok és csillagkapcsolás</h3>
+            <p class="text-sec">A generátor mechanikai energiából elektromos energiát állít elő. Az erőművekben az <strong>állórész</strong> a tekercselés (az erős áram kefeszikrázás nélküli kivezetése miatt), a <strong>forgórész</strong> pedig egyenárammal gerjesztett elektromágnes. Csillagkapcsolásnál 3 fázisvezeték (R, S, T) és 1 nullvezeték (0) van: két fázis között <strong>400 V</strong>, fázis és nulla között <strong>230 V</strong>.</p>
+          </div>
+          <div class="card" style="font-size:0.9rem;">
+            <h3 style="font-size:1.05rem;font-weight:800;margin-bottom:8px;">Motorok (elektromos → mechanikai)</h3>
+            <p class="text-sec"><strong>Aszinkronmotor:</strong> kalitkás forgórész, örvényáram és Lenz-törvény, 3–6% szlip (egyfázisú segédfázissal: mosógép, porszívó). <strong>Szinkronmotor:</strong> n<sub>0</sub> = <span class="frac"><span class="frac-num">60 · f</span><span class="frac-den">p</span></span> (1/perc), nincs indítónyomatéka (lemezjátszó, szivattyú). <strong>Univerzális motor:</strong> sorba kötött álló- és forgórész-tekercs, egyen- és váltakozó árammal is működik (fúrógép, hajszárító).</p>
+          </div>
+        </div>
+
+        <!-- 5. INTERAKTÍV LABOR -->
+        <div class="card lab-card">
+          <div class="section-head">
+            <div>
+              <span class="badge badge-cyan">5. Interaktív Labor</span>
+              <h3 style="font-size:1.12rem;font-weight:800;margin-top:4px;">Háromfázisú forgó mágneses mező és villanymotor</h3>
+            </div>
+            <div class="controls-row">
+              <button type="button" class="btn btn-emerald btn-sm" id="lab5PlayBtn" onclick="toggleLabPlay(5)">⏸ Szünet</button>
+              <button type="button" class="btn btn-primary btn-sm" id="lab5AsyncBtn" onclick="setLab5Mode('async')">Aszinkronmotor</button>
+              <button type="button" class="btn btn-sm" id="lab5SyncBtn" onclick="setLab5Mode('sync')">Szinkronmotor</button>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="slider-box"><div class="slider-head"><span>Frekvencia (f)</span><span class="slider-val" id="lab5FV">50 Hz</span></div><input type="range" id="lab5F" min="10" max="100" step="5" value="50" oninput="onLab5Input()"></div>
+            <div class="slider-box"><div class="slider-head"><span>Póluspárok (p)</span><span class="slider-val" id="lab5PV">2</span></div><input type="range" id="lab5P" min="1" max="6" step="1" value="2" oninput="onLab5Input()"></div>
+            <div class="slider-box" id="lab5SlipWrap"><div class="slider-head"><span>Szlip (csúszás)</span><span class="slider-val" id="lab5SV">5,0%</span></div><input type="range" id="lab5S" min="3" max="6" step="0.5" value="5" oninput="onLab5Input()"></div>
+          </div>
+
+          <div class="lab-canvas-wrap">
+            <canvas id="lab5Canvas"></canvas>
+          </div>
+
+          <div class="grid-4">
+            <div class="readout-box"><div class="readout-lbl">n<sub>0</sub> = f / p</div><div class="readout-num text-indigo" id="lab5OutN0s">25,0 1/s</div></div>
+            <div class="readout-box"><div class="readout-lbl">n<sub>0</sub> = 60 · f / p</div><div class="readout-num" id="lab5OutN0m">1500 1/perc</div></div>
+            <div class="readout-box"><div class="readout-lbl">Forgórész (n)</div><div class="readout-num text-emerald" id="lab5OutN">1425 1/perc</div></div>
+            <div class="readout-box"><div class="readout-lbl">Szlip</div><div class="readout-num text-amber" id="lab5OutSlip">5,0%</div></div>
+          </div>
+        </div>
+
+        <!-- Kidolgozott feladat (5. modul) -->
+        <div class="card">
+          <div class="task-head">
+            <div class="task-body">
+              <div class="section-kicker">Kidolgozott feladat – Kerti szélgenerátor</div>
+              <p style="margin-top:4px;font-weight:600;">
+                Egy könnyen forgó tengelyhez 20 cm oldalú, négyzet alakú, 120 menetes lapos tekercset rögzítünk merőlegesen a Föld 0,045 mT-ás mágneses mezőjére. A tengelyen lévő 15 fogú fogaskerékhez egy 300 fogú fogaskerék csatlakozik, amelyet a szél 50 1/perc fordulatszámmal forgat. Mekkora a generátor frekvenciája és effektív feszültsége?
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-5-1', this)">Részletes megoldás megjelenítése</button>
+          </div>
+          <div id="sol-5-1" class="solution-box">
+            <div><strong>1. Fordulatszám (frekvencia):</strong> f<sub>g</sub> = <span class="frac"><span class="frac-num">300</span><span class="frac-den">15</span></span> · 50 1/perc = 1000 1/perc = <strong>16,67 Hz</strong>.</div>
+            <div><strong>2. Maximális és effektív feszültség (N = 120 menet):</strong> U<sub>max</sub> = N · B · l<sup>2</sup> · 2π · f<sub>g</sub> = 120 · 4,5 · 10<sup>−5</sup> · 0,2<sup>2</sup> · 2π · 16,67 ≈ 22,6 mV → U<sub>eff</sub> = <span class="frac"><span class="frac-num">U<sub>max</sub></span><span class="frac-den"><span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span></span> ≈ <strong>16,0 mV</strong>.</div>
+            <div class="answer-banner">Válasz: f<sub>g</sub> = 16,67 Hz, U<sub>eff</sub> ≈ 16,0 mV.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. MODUL: ÉRETTSÉGI GYAKORLÓ ==================== -->
+      <section id="module-6" class="module-section">
+        <div>
+          <div class="section-kicker">6. modul</div>
+          <h2 class="section-title">Érettségi gyakorló</h2>
+        </div>
+
+        <div class="tabs">
+          <button type="button" class="btn tab-btn active" id="tabBtn-drill" onclick="switchPracticeTab('drill')">⚡ Nő / Csökken / Nem változik (10)</button>
+          <button type="button" class="btn tab-btn" id="tabBtn-test" onclick="switchPracticeTab('test')">📝 Érettségi teszt (10)</button>
+          <button type="button" class="btn tab-btn" id="tabBtn-essay" onclick="switchPracticeTab('essay')">✍️ Esszékérdés</button>
+        </div>
+
+        <!-- Gyorsgyakorló -->
+        <div id="tab-drill" style="display:flex;flex-direction:column;gap:16px;">
+          <div class="card section-head">
+            <div>
+              <h3 style="font-size:1.05rem;font-weight:800;">„Nő / Csökken / Nem változik” gyorsgyakorló</h3>
+              <p class="text-muted" style="font-size:0.86rem;">Képletek magolása helyett ok-okozati fizikai gondolkodás 10 kérdéssel.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <strong>Eredmény: <span id="drillScore" class="text-emerald">0 / 10</span></strong>
+              <button type="button" class="btn btn-sm" onclick="resetDrill()">Újrakezdés</button>
+            </div>
+          </div>
+          <div id="drillList" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+
+        <!-- Érettségi teszt -->
+        <div id="tab-test" style="display:none;flex-direction:column;gap:16px;">
+          <div class="card section-head">
+            <div>
+              <h3 style="font-size:1.05rem;font-weight:800;">Érettségi teszt (142. oldal, 10 kérdés)</h3>
+              <p class="text-muted" style="font-size:0.86rem;">Azonnali visszajelzés és részletes indoklás minden kérdésnél.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <strong>Pontszám: <span id="testScore" class="text-emerald">0 / 10</span></strong>
+              <button type="button" class="btn btn-sm" onclick="resetTest()">Újrakezdés</button>
+            </div>
+          </div>
+          <div id="testList" style="display:flex;flex-direction:column;gap:14px;"></div>
+        </div>
+
+        <!-- Esszé -->
+        <div id="tab-essay" style="display:none;flex-direction:column;gap:16px;">
+          <div class="card">
+            <span class="badge">Esszékérdés • 145. oldal</span>
+            <h3 style="font-size:1.25rem;font-weight:800;margin:10px 0 8px;">A villamos erőműtől az elektromos meghajtású autóig</h3>
+            <p class="text-sec" style="font-size:0.92rem;">
+              Milyen generátorokat alkalmaznak a villamos erőművekben? Készítsen vázlatos rajzot a generátorok felépítéséről (állórész, forgórész)! Ismertesse a generátorok működését! Mi a szerepe a transzformátoroknak a villamos energia szállításában? Készítsen vázlatos rajzot a transzformátor felépítéséről! Hogyan működik a transzformátor? Térjen ki az elektromágneses indukció szerepére! Milyen feszültséggel működnek a háztartások? Miért célszerű egyenáramú motort szerelni az elektromos autókba?
+            </p>
+          </div>
+          <div class="card">
+            <h4 style="font-weight:800;margin-bottom:10px;">Kipipálható szempontlista</h4>
+            <div id="essayList" style="display:flex;flex-direction:column;gap:8px;"></div>
+          </div>
+          <div class="card">
+            <div class="task-head">
+              <div><strong>Részletes mintavázlat</strong><div class="text-muted" style="font-size:0.82rem;">Kattints a gombra a megoldási vázlat megnyitásához!</div></div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="toggleSolution('sol-essay', this)">Részletes megoldás megjelenítése</button>
+            </div>
+            <div id="sol-essay" class="solution-box">
+              <div><strong>1. Erőművi generátor:</strong> Háromfázisú váltakozó áramú generátor; mechanikai energiát elektromágneses indukcióval alakít elektromos energiává. Állórésze a fázistekercsek (kefeszikrázás elkerülése), forgórésze egyenárammal gerjesztett elektromágnes.</div>
+              <div><strong>2. Transzformátor szerepe és felépítése:</strong> A P = I<sup>2</sup> · R hőveszteség csökkentésére feltranszformálja a feszültséget (25 kV → 400 kV). Zárt, egymástól elszigetelt lemezekből álló vasmagra tekercselt primer és szekunder tekercsből áll; az elektromágneses indukció elvén működik (egyenárammal nem).</div>
+              <div><strong>3. Háztartási feszültség:</strong> Többszöri letranszformálás után csillagkapcsolásban két fázis között 400 V, egy fázis és a nullvezeték között 230 V (50 Hz).</div>
+              <div><strong>4. Elektromos autók:</strong> Az akkumulátor egyenáramot szolgáltat, így az egyenáramú motor közvetlenül, jól szabályozhatóan és nagy indítónyomatékkal hajtható róla.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- KÉPLETGYŰJTEMÉNY MODÁL -->
+  <div class="modal-overlay" id="formulaModal" onclick="if(event.target===this) closeModal('formulaModal')">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong>📖 Képletgyűjtemény – VI. Váltakozó áram</strong>
+        <button type="button" class="btn btn-sm" onclick="closeModal('formulaModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <div class="card-subtle math-line">f = <span class="frac"><span class="frac-num">1</span><span class="frac-den">T</span></span> , &nbsp; ω = 2π · f = <span class="frac"><span class="frac-num">2π</span><span class="frac-den">T</span></span></div>
+          <div class="card-subtle math-line">U = U<sub>max</sub> · sin(ω · t) , &nbsp; I = I<sub>max</sub> · sin(ω · t)</div>
+          <div class="card-subtle math-line">U<sub>eff</sub> = <span class="frac"><span class="frac-num">U<sub>max</sub></span><span class="frac-den"><span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span></span> , &nbsp; I<sub>eff</sub> = <span class="frac"><span class="frac-num">I<sub>max</sub></span><span class="frac-den"><span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span></span></span></div>
+          <div class="card-subtle math-line">P<sub>hatásos</sub> = U<sub>eff</sub> · I<sub>eff</sub> · cos φ , &nbsp; P<sub>meddő</sub> = U<sub>eff</sub> · I<sub>eff</sub> · sin φ</div>
+          <div class="card-subtle math-line">X<sub>L</sub> = L · 2π · f , &nbsp; X<sub>C</sub> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">C · 2π · f</span></span></div>
+          <div class="card-subtle math-line">Z = <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">R<sup>2</sup> + (X<sub>L</sub> − X<sub>C</sub>)<sup>2</sup></span></span> , &nbsp; tg φ = <span class="frac"><span class="frac-num">X<sub>L</sub> − X<sub>C</sub></span><span class="frac-den">R</span></span></div>
+          <div class="card-subtle math-line">U<sub>k</sub> = <span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">(U<sub>L</sub> − U<sub>C</sub>)<sup>2</sup> + U<sub>R</sub><sup>2</sup></span></span></div>
+          <div class="card-subtle math-line"><span class="frac"><span class="frac-num">U<sub>p</sub></span><span class="frac-den">U<sub>sz</sub></span></span> = <span class="frac"><span class="frac-num">N<sub>p</sub></span><span class="frac-den">N<sub>sz</sub></span></span> , &nbsp; U<sub>p</sub> · I<sub>p</sub> = U<sub>sz</sub> · I<sub>sz</sub></div>
+          <div class="card-subtle math-line">P<sub>veszt</sub> = I<sup>2</sup> · R , &nbsp; Q = I<sup>2</sup> · R · t</div>
+          <div class="card-subtle math-line">n<sub>0</sub> = <span class="frac"><span class="frac-num">f</span><span class="frac-den">p</span></span> (1/s) , &nbsp; n<sub>0</sub> = <span class="frac"><span class="frac-num">60 · f</span><span class="frac-den">p</span></span> (1/perc)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NULLÁZÁS MEGERŐSÍTŐ MODÁL -->
+  <div class="modal-overlay" id="resetModal" onclick="if(event.target===this) closeModal('resetModal')">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <strong>Előrehaladás nullázása</strong>
+        <button type="button" class="btn btn-sm" onclick="closeModal('resetModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="text-sec" style="font-size:0.9rem;">Biztosan törölni szeretnéd az összes eddigi előrehaladásodat (modulok, laborok, gyorsgyakorló, teszt és esszé pipa-lista)?</p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-sm" onclick="closeModal('resetModal')">Mégse</button>
+          <button type="button" class="btn btn-danger btn-sm" onclick="confirmReset()">Igen, nullázás</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== ADATOK ÉS ÁLLAPOT ====================
+    const STORE_KEY = 'va_erettsegi_pure_v2';
+    const SQRT2_HTML = '<span class="sqrt"><svg class="sqrt-hook" viewBox="0 0 14 26" preserveAspectRatio="none"><path d="M1 14 L5 24 L13 1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="sqrt-body">2</span></span>';
+
+    const MODULES = [
+      { id: 0, title: 'Érettségi térkép' },
+      { id: 1, title: 'Váltakozó feszültség' },
+      { id: 2, title: 'Hatások és teljesítmény' },
+      { id: 3, title: 'Váltakozó áramú áramkör és RLC' },
+      { id: 4, title: 'A transzformátor' },
+      { id: 5, title: 'Generátorok és motorok' },
+      { id: 6, title: 'Érettségi gyakorló' }
+    ];
+
+    const DRILL_DATA = [
+      { q: 'Egy váltakozó áramú áramkörben lévő tekercsbe vasmagot tolunk be. Hogyan változik a sorba kötött izzó fényereje (az áramerősség)?', ans: 'csokken', exp: 'A vasmag növeli a tekercs induktivitását és induktív ellenállását (X<sub>L</sub>), így csökken az áramerősség és az izzó fényereje.' },
+      { q: 'Egy ideális tekercsre kapcsolt váltakozó feszültség frekvenciáját növeljük. Hogyan változik az X<sub>L</sub> induktív ellenállás?', ans: 'no', exp: 'Mivel X<sub>L</sub> = L · 2π · f, a frekvencia növelésével az induktív ellenállás egyenesen arányosan nő.' },
+      { q: 'Egy kondenzátorra kapcsolt váltakozó feszültség frekvenciáját növeljük. Hogyan változik az X<sub>C</sub> kapacitív ellenállás?', ans: 'csokken', exp: 'Mivel X<sub>C</sub> = 1 / (C · 2π · f), a kapacitív ellenállás fordítottan arányos a frekvenciával.' },
+      { q: 'Egy váltakozó áramú áramkörben növeljük a kondenzátor C kapacitását (állandó U<sub>eff</sub> és f mellett). Hogyan változik az áramerősség?', ans: 'no', exp: 'Nagyobb kapacitásnál csökken a kapacitív ellenállás, ezért nő az áramerősség.' },
+      { q: 'Egy ohmos ellenállást egyenfeszültség helyett azonos effektív értékű váltakozó feszültségre kapcsolunk. Hogyan változik az ellenállás értéke?', ans: 'nem', exp: 'Az ohmos ellenállás értéke egyenáramnál és váltakozó áramnál azonos.' },
+      { q: 'Állandó U<sub>eff</sub> és I<sub>eff</sub> mellett a fáziseltolódás szögét (φ) 0°-ról 60°-ra növeljük. Hogyan változik a hatásos teljesítmény?', ans: 'csokken', exp: 'Mivel P<sub>hatásos</sub> = U<sub>eff</sub> · I<sub>eff</sub> · cos φ, és cos 60° = 0,5 &lt; cos 0° = 1, a hatásos teljesítmény csökken.' },
+      { q: 'Egy transzformátorral feltranszformáljuk a feszültséget 25 kV-ról 400 kV-ra. Hogyan változik a váltakozó áram frekvenciája?', ans: 'nem', exp: 'Transzformáláskor a váltakozó áram frekvenciája nem változik.' },
+      { q: 'Ideális transzformátorral feltranszformáljuk a feszültséget (N<sub>sz</sub> &gt; N<sub>p</sub>). Hogyan változik a szekunder áramerősség a primerhez képest?', ans: 'csokken', exp: 'Az U<sub>p</sub> · I<sub>p</sub> = U<sub>sz</sub> · I<sub>sz</sub> összefüggés miatt a feszültség növelésekor az áramerősség csökken.' },
+      { q: 'Egy távvezetéken szállított áram erősségét felére csökkentjük. Hogyan változik a vezetéken fellépő hőveszteség?', ans: 'csokken', exp: 'A P = I<sup>2</sup> · R képlet alapján az áramerősség felezése a hőveszteséget negyedére (75%-kal) csökkenti.' },
+      { q: 'Egy generátor vagy motor póluspárjainak számát növeljük. Hogyan változik az 50 Hz-es hálózathoz tartozó szinkron fordulatszám?', ans: 'csokken', exp: 'Az n<sub>0</sub> = f / p képlet miatt több póluspár esetén kisebb fordulatszám szükséges.' }
+    ];
+
+    const TEST_DATA = [
+      { q: '1. Világszerte váltakozó feszültséggel működnek a villamos hálózatok. Melyik indoklás NEM fogadható el?', opts: ['A) A váltakozó feszültség transzformálásával kisebb veszteséggel szállítható a villamos energia.', 'B) Egyszerűbben állítható elő, mint az egyenáram.', 'C) Villamos gépek hajtására előnyösebb, mint az egyenáram.'], ans: 2, exp: 'A hálózatok fő előnye a transzformálhatóság és az egyszerűbb előállítás; villamos gépek hajtására sokszor az egyenáramú motor is előnyös.' },
+      { q: '2. Szinuszos váltakozó áram erőssége I = 20 A · sin(ωt). Mekkora az effektív értéke?', opts: ['A) 14,14 A', 'B) 28,28 A', 'C) 20 A'], ans: 0, exp: 'I<sub>eff</sub> = 20 A / ' + SQRT2_HTML + ' ≈ 14,14 A.' },
+      { q: '3. Merülőforralóval vizet melegítünk. Mikor melegszik fel hamarabb?', opts: ['A) Ha 230 V egyenfeszültséggel működtetjük.', 'B) Ha 230 V csúcsértékű váltakozó feszültséggel működik.', 'C) Mindegy, melyiket alkalmazzuk.'], ans: 0, exp: 'A 230 V csúcsértékű váltakozó feszültség effektív értéke csak 162,6 V, így a 230 V egyenfeszültség gyorsabban melegít.' },
+      { q: '4. Melyik háztartási eszköz NEM működtethető egyenárammal és váltakozó árammal is?', opts: ['A) Villanyvasaló', 'B) Izzólámpa', 'C) Villanytűzhely', 'D) Indukciós tűzhely'], ans: 3, exp: 'Az indukciós tűzhely változó mágneses mezővel működik, egyenárammal nem üzemel.' },
+      { q: '5. Iskolai transzformátor záró vasmagja rugókon ül, 50 Hz-es hálózatra kapcsolva rezgésbe jön. Mekkora a rezgés frekvenciája?', opts: ['A) 50 Hz', 'B) 60 Hz', 'C) 100 Hz'], ans: 2, exp: 'Egy periódus alatt kétszer éri el a mágneses vonzóerő a maximumát, ezért 2 · 50 Hz = 100 Hz.' },
+      { q: '6. Milyen esetben egyenlő a látszólagos és a hatásos teljesítmény?', opts: ['A) Ha az ohmos ellenállás és az impedancia egyenlő.', 'B) Ha az induktivitás és a kapacitás egyenlő.', 'C) Ha φ = 90°.', 'D) Ha X<sub>C</sub> = R.'], ans: 0, exp: 'Z = R esetén φ = 0°, cos φ = 1, így P<sub>hatásos</sub> = P<sub>látszólagos</sub>.' },
+      { q: '7. Vasmagos tekercsen állandó U<sub>eff</sub> mellett növeljük a frekvenciát. Hogyan változik I<sub>eff</sub> és φ?', opts: ['A) I<sub>eff</sub> nő, φ nő.', 'B) I<sub>eff</sub> nő, φ csökken.', 'C) I<sub>eff</sub> csökken, φ nő.', 'D) I<sub>eff</sub> csökken, φ csökken.'], ans: 2, exp: 'Növekvő frekvenciánál X<sub>L</sub> nő, így Z nő (I<sub>eff</sub> csökken) és tg φ = X<sub>L</sub> / R nő (φ nő).' },
+      { q: '8. Azonos méretű vas- és rézhuzalból egyforma tekercseket készítünk. Melyiken lesz nagyobb a fáziskésés?', opts: ['A) A vashuzalon.', 'B) A rézhuzalon.', 'C) Egyenlő lesz.'], ans: 1, exp: 'A réz kisebb ohmos ellenállása miatt nagyobb a tg φ = X<sub>L</sub> / R arány.' },
+      { q: '9. Melyik állítás IGAZ a szinkron- és aszinkronmotorokra?', opts: ['A) Megegyezik a forgórészük, különböző az állórészük.', 'B) Különböző a forgórészük, megegyezik az állórészük.', 'C) Mindkettő különböző.'], ans: 1, exp: 'Mindkettő háromfázisú állórésszel rendelkezik, de forgórészük eltérő.' },
+      { q: '10. Egy 10 Ω-os ellenálláson a grafikon szerinti szinuszos áram folyik (I<sub>max</sub> = 10 A). Mekkora az effektív hőteljesítmény?', svg: '<svg viewBox="0 0 260 110" style="max-width:260px;width:100%;height:auto;margin:8px 0;border-radius:10px;border:1px solid var(--border);background:var(--canvas-bg);padding:4px;"><line x1="32" y1="55" x2="245" y2="55" stroke="#64748b" stroke-width="1.5"/><line x1="36" y1="10" x2="36" y2="100" stroke="#64748b" stroke-width="1.5"/><path d="M 36 55 Q 84 -8 132 55 T 228 55" fill="none" stroke="#f43f5e" stroke-width="2.5"/><text x="10" y="25" fill="currentColor" font-size="11" font-weight="bold">10</text><text x="6" y="92" fill="currentColor" font-size="11" font-weight="bold">−10</text><text x="42" y="16" fill="currentColor" font-size="10">I (A)</text><text x="225" y="70" fill="currentColor" font-size="10">t (s)</text></svg>', opts: ['A) P<sub>eff</sub> = 0 W', 'B) P<sub>eff</sub> = 70,7 W', 'C) P<sub>eff</sub> = 1000 W', 'D) P<sub>eff</sub> = 500 W'], ans: 3, exp: 'I<sub>eff</sub> = 10 / ' + SQRT2_HTML + ' A, így P<sub>eff</sub> = I<sub>eff</sub><sup>2</sup> · R = (100 / 2) · 10 = 500 W.' }
+    ];
+
+    const ESSAY_CHECKS = [
+      'Erőművi generátorok felépítése (állórész, forgórész) és működése',
+      'Transzformátor szerepe a villamos energia szállításában (hőveszteség)',
+      'Transzformátor felépítése (zárt, lemezelt vasmag) és az elektromágneses indukció',
+      'Hazai hálózati feszültséglépcsők (25 kV → 400 kV → ... → 230 V)',
+      'Háztartási feszültség (csillagkapcsolás: 400 V és 230 V)',
+      'Egyenáramú motor előnye az elektromos autókban'
+    ];
+
+    let state = {
+      mod: 0,
+      practiceTab: 'drill',
+      visited: [0],
+      labs: [],
+      drill: {},
+      test: {},
+      essay: {},
+      theme: 'dark',
+      fontLarge: false
+    };
+
+    const labPlay = { 1: true, 2: true, 3: true, 4: true, 5: true };
+    let lab3VecMode = 'Z';
+    let lab4Current = 'ac';
+    let lab5Mode = 'async';
+    let simPhase = 0;
+    let motorFieldAng = 0;
+    let motorRotorAng = 0;
+
+    function loadState() {
+      try {
+        const s = localStorage.getItem(STORE_KEY);
+        if (s) state = Object.assign(state, JSON.parse(s));
+      } catch (e) {}
+    }
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ==================== NAVIGÁCIÓ ÉS UI ====================
+    function renderNav() {
+      const el = document.getElementById('sidebarNav');
+      el.innerHTML = MODULES.map(m => {
+        const active = state.mod === m.id ? 'active' : '';
+        const done = state.visited.includes(m.id);
+        return `<button type="button" class="nav-btn ${active}" onclick="goToModule(${m.id})">
+          <span class="nav-left"><span class="nav-num">${m.id}</span><span class="nav-label">${m.title}</span></span>
+          ${done ? '<span class="nav-check">✓</span>' : ''}
+        </button>`;
+      }).join('');
+    }
+
+    function updateProgress() {
+      const mCnt = state.visited.length;
+      const lCnt = state.labs.length;
+      const pct = Math.round(((mCnt + lCnt) / 12) * 100);
+      document.getElementById('sidebarProgPct').textContent = pct + '%';
+      document.getElementById('mobileProgPct').textContent = pct + '%';
+      document.getElementById('sidebarProgBar').style.width = pct + '%';
+      document.getElementById('sidebarProgDetail').textContent = `${mCnt}/7 modul • ${lCnt}/5 labor`;
+      document.getElementById('kpiModules').textContent = mCnt;
+      document.getElementById('kpiLabs').textContent = lCnt;
+
+      const tAns = Object.keys(state.test).length;
+      const tOk = TEST_DATA.reduce((a, q, i) => a + (state.test[i] === q.ans ? 1 : 0), 0);
+      document.getElementById('kpiTest').textContent = tAns > 0 ? tOk : '—';
+
+      const dAns = Object.keys(state.drill).length;
+      const dOk = DRILL_DATA.reduce((a, q, i) => a + (state.drill[i] === q.ans ? 1 : 0), 0);
+      document.getElementById('kpiDrill').textContent = dAns > 0 ? dOk : '—';
+    }
+
+    function markLab(num) {
+      if (!state.labs.includes(num)) {
+        state.labs.push(num);
+        saveState();
+        updateProgress();
+      }
+    }
+
+    function goToModule(id) {
+      state.mod = id;
+      if (!state.visited.includes(id)) state.visited.push(id);
+      saveState();
+
+      document.querySelectorAll('.module-section').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('module-' + id);
+      if (target) target.classList.add('active');
+
+      renderNav();
+      updateProgress();
+      closeMobileMenu();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Azonnali számítás és rajzolás az aktív laborhoz
+      updateAllReadouts();
+    }
+
+    function goToPractice(tab) {
+      goToModule(6);
+      switchPracticeTab(tab);
+    }
+
+    function switchPracticeTab(tab) {
+      state.practiceTab = tab;
+      saveState();
+      ['drill', 'test', 'essay'].forEach(t => {
+        document.getElementById('tab-' + t).style.display = t === tab ? 'flex' : 'none';
+        document.getElementById('tabBtn-' + t).classList.toggle('active', t === tab);
+      });
+    }
+
+    function toggleSolution(id, btn) {
+      const box = document.getElementById(id);
+      const open = box.classList.toggle('open');
+      btn.textContent = open ? 'Megoldás elrejtése' : 'Részletes megoldás megjelenítése';
+    }
+
+    // Mobil menü
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.add('open');
+    });
+    function closeMobileMenu() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebarBackdrop').classList.remove('open');
+    }
+
+    // Téma és betűméret
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeBtn').textContent = state.theme === 'dark' ? '☀️ Világos mód' : '🌙 Sötét mód';
+    }
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+    }
+    function applyFont() {
+      document.documentElement.classList.toggle('font-large', state.fontLarge);
+      document.getElementById('fontBtn').textContent = state.fontLarge ? 'Betű: Nagy' : 'Betű: Normál';
+    }
+    function toggleFont() {
+      state.fontLarge = !state.fontLarge;
+      saveState();
+      applyFont();
+    }
+
+    // Modálok
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function confirmReset() {
+      state.visited = [0];
+      state.labs = [];
+      state.drill = {};
+      state.test = {};
+      state.essay = {};
+      saveState();
+      closeModal('resetModal');
+      renderDrill();
+      renderTest();
+      renderEssay();
+      goToModule(0);
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeModal('formulaModal'); closeModal('resetModal'); }
+    });
+
+    // ==================== GYORSGYAKORLÓ, TESZT, ESSZÉ ====================
+    function renderDrill() {
+      const labels = { no: 'Nő ↑', csokken: 'Csökken ↓', nem: 'Nem változik =' };
+      let ok = 0;
+      document.getElementById('drillList').innerHTML = DRILL_DATA.map((item, i) => {
+        const ch = state.drill[i];
+        if (ch === item.ans) ok++;
+        return `<div class="card">
+          <div style="font-weight:600;font-size:0.94rem;">${i + 1}. ${item.q}</div>
+          <div class="drill-opts">
+            ${['no', 'csokken', 'nem'].map(k => {
+              let cls = '';
+              if (ch) {
+                if (k === item.ans) cls = 'opt-correct';
+                else if (k === ch) cls = 'opt-wrong';
+              }
+              return `<button type="button" class="btn btn-sm ${cls}" onclick="answerDrill(${i},'${k}')">${labels[k]}</button>`;
+            }).join('')}
+          </div>
+          ${ch ? `<div class="fb-box ${ch === item.ans ? 'fb-ok' : 'fb-err'}"><strong>${ch === item.ans ? '✓ Helyes!' : '✕ Helyes válasz: ' + labels[item.ans] + '.'}</strong> ${item.exp}</div>` : ''}
+        </div>`;
+      }).join('');
+      document.getElementById('drillScore').textContent = ok + ' / 10';
+      updateProgress();
+    }
+    function answerDrill(i, k) { state.drill[i] = k; saveState(); renderDrill(); }
+    function resetDrill() { state.drill = {}; saveState(); renderDrill(); }
+
+    function renderTest() {
+      let ok = 0;
+      document.getElementById('testList').innerHTML = TEST_DATA.map((item, i) => {
+        const ch = state.test[i];
+        const has = ch !== undefined;
+        if (has && ch === item.ans) ok++;
+        return `<div class="card">
+          <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;">${item.q}</div>
+          ${item.svg || ''}
+          <div style="display:flex;flex-direction:column;gap:7px;">
+            ${item.opts.map((o, oi) => {
+              let cls = '';
+              if (has) {
+                if (oi === item.ans) cls = 'opt-correct';
+                else if (oi === ch) cls = 'opt-wrong';
+              }
+              return `<button type="button" class="btn btn-sm ${cls}" style="justify-content:flex-start;text-align:left;" onclick="answerTest(${i},${oi})">${o}</button>`;
+            }).join('')}
+          </div>
+          ${has ? `<div class="fb-box ${ch === item.ans ? 'fb-ok' : 'fb-err'}"><strong>${ch === item.ans ? '✓ Helyes!' : '✕ Nem helyes.'}</strong> ${item.exp}</div>` : ''}
+        </div>`;
+      }).join('');
+      document.getElementById('testScore').textContent = ok + ' / 10';
+      updateProgress();
+    }
+    function answerTest(i, oi) { state.test[i] = oi; saveState(); renderTest(); }
+    function resetTest() { state.test = {}; saveState(); renderTest(); }
+
+    function renderEssay() {
+      document.getElementById('essayList').innerHTML = ESSAY_CHECKS.map((txt, i) => `
+        <label class="card-subtle" style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:0.88rem;">
+          <input type="checkbox" ${state.essay[i] ? 'checked' : ''} onchange="toggleEssay(${i})" style="width:16px;height:16px;accent-color:var(--emerald);">
+          <span style="${state.essay[i] ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${txt}</span>
+        </label>
+      `).join('');
+    }
+    function toggleEssay(i) { state.essay[i] = !state.essay[i]; saveState(); renderEssay(); }
+
+    // ==================== SZIMULÁCIÓK VEZÉRLŐI ====================
+    function fmt(n, d = 1) { return Number(n).toFixed(d).replace('.', ','); }
+
+    function toggleLabPlay(n) {
+      labPlay[n] = !labPlay[n];
+      const btn = document.getElementById('lab' + n + 'PlayBtn');
+      if (btn) btn.textContent = labPlay[n] ? '⏸ Szünet' : '▶ Indítás';
+      markLab(n);
+    }
+
+    function onLab1Input() { markLab(1); updateLab1Readouts(); }
+    function setLab1Preset() {
+      document.getElementById('lab1Umax').value = 325;
+      document.getElementById('lab1Freq').value = 50;
+      document.getElementById('lab1R').value = 50;
+      onLab1Input();
+    }
+    function updateLab1Readouts() {
+      const uMax = +document.getElementById('lab1Umax').value;
+      const f = +document.getElementById('lab1Freq').value;
+      const R = +document.getElementById('lab1R').value;
+      document.getElementById('lab1UmaxV').textContent = uMax + ' V';
+      document.getElementById('lab1FreqV').textContent = f + ' Hz';
+      document.getElementById('lab1RV').textContent = R + ' Ω';
+      const T = 1000 / f;
+      const w = 2 * Math.PI * f;
+      const uEff = uMax / Math.SQRT2;
+      const iMax = uMax / R;
+      const iEff = iMax / Math.SQRT2;
+      document.getElementById('lab1OutT').textContent = fmt(T, 1) + ' ms';
+      document.getElementById('lab1OutW').textContent = fmt(w, 1) + ' rad/s';
+      document.getElementById('lab1OutUeff').textContent = fmt(uEff, 1) + ' V';
+      document.getElementById('lab1OutI').textContent = `${fmt(iMax, 1)} / ${fmt(iEff, 1)} A`;
+    }
+
+    function onLab2Input() { markLab(2); updateLab2Readouts(); }
+    function setLab2Preset(phi) {
+      document.getElementById('lab2Phi').value = phi;
+      onLab2Input();
+    }
+    function updateLab2Readouts() {
+      const U = +document.getElementById('lab2U').value;
+      const I = +document.getElementById('lab2I').value;
+      const phiDeg = +document.getElementById('lab2Phi').value;
+      const phi = phiDeg * Math.PI / 180;
+      document.getElementById('lab2UV').textContent = U + ' V';
+      document.getElementById('lab2IV').textContent = fmt(I, 1) + ' A';
+      document.getElementById('lab2PhiV').textContent = fmt(phiDeg, 1) + '°';
+      const Pl = U * I;
+      document.getElementById('lab2OutCos').textContent = fmt(Math.cos(phi), 2);
+      document.getElementById('lab2OutPl').textContent = fmt(Pl, 1) + ' W';
+      document.getElementById('lab2OutPh').textContent = fmt(Pl * Math.cos(phi), 1) + ' W';
+      document.getElementById('lab2OutPm').textContent = fmt(Pl * Math.sin(phi), 1) + ' W';
+    }
+
+    function onLab3Input() { markLab(3); updateLab3Readouts(); }
+    function toggleLab3VecMode() {
+      lab3VecMode = lab3VecMode === 'Z' ? 'U' : 'Z';
+      document.getElementById('lab3VecModeBtn').textContent = lab3VecMode === 'Z' ? 'Vektorábra: Z (Ω)' : 'Vektorábra: U (V)';
+      markLab(3);
+    }
+    function setLab3Preset(p) {
+      if (p === 'rc') {
+        document.getElementById('lab3U').value = 230; document.getElementById('lab3F').value = 50;
+        document.getElementById('lab3R').value = 80; document.getElementById('lab3L').value = 0; document.getElementById('lab3C').value = 53;
+      } else if (p === 'rl') {
+        document.getElementById('lab3U').value = 230; document.getElementById('lab3F').value = 50;
+        document.getElementById('lab3R').value = 132; document.getElementById('lab3L').value = 0.6; document.getElementById('lab3C').value = 100;
+      } else if (p === 'meas') {
+        document.getElementById('lab3U').value = 24; document.getElementById('lab3F').value = 50;
+        document.getElementById('lab3R').value = 20; document.getElementById('lab3L').value = 0.5; document.getElementById('lab3C').value = 15;
+      } else if (p === 'res') {
+        let L = Math.max(+document.getElementById('lab3L').value, 0.25);
+        document.getElementById('lab3L').value = L;
+        const C = +document.getElementById('lab3C').value * 1e-6;
+        const f0 = Math.round(1 / (2 * Math.PI * Math.sqrt(L * C)));
+        document.getElementById('lab3F').value = Math.min(200, Math.max(10, f0));
+      }
+      onLab3Input();
+    }
+    function getLab3Values() {
+      const U = +document.getElementById('lab3U').value;
+      const f = +document.getElementById('lab3F').value;
+      const R = +document.getElementById('lab3R').value;
+      const L = +document.getElementById('lab3L').value;
+      const C = +document.getElementById('lab3C').value * 1e-6;
+      const w = 2 * Math.PI * f;
+      const XL = L * w;
+      const XC = 1 / (C * w);
+      const X = XL - XC;
+      const Z = Math.sqrt(R * R + X * X);
+      const phi = Math.atan2(X, R);
+      const I = U / Z;
+      return { U, f, R, L, C, XL, XC, X, Z, phi, phiDeg: phi * 180 / Math.PI, I, UR: I * R, UL: I * XL, UC: I * XC };
+    }
+    function updateLab3Readouts() {
+      const v = getLab3Values();
+      document.getElementById('lab3UV').textContent = v.U + ' V';
+      document.getElementById('lab3FV').textContent = v.f + ' Hz';
+      document.getElementById('lab3RV').textContent = v.R + ' Ω';
+      document.getElementById('lab3LV').textContent = fmt(v.L, 2) + ' H';
+      document.getElementById('lab3CV').textContent = Math.round(v.C * 1e6) + ' µF';
+      document.getElementById('lab3OutX').textContent = `${fmt(v.XL, 1)} / ${fmt(v.XC, 1)} Ω`;
+      document.getElementById('lab3OutZI').textContent = `${fmt(v.Z, 1)} Ω • ${fmt(v.I, 2)} A`;
+      const type = Math.abs(v.phiDeg) < 2.5 && v.L > 0 ? 'Rezonancia!' : (v.phiDeg > 0 ? 'Induktív (késik)' : 'Kapacitív (siet)');
+      document.getElementById('lab3OutPhi').textContent = `${fmt(v.phiDeg, 1)}° • ${type}`;
+      document.getElementById('lab3OutUs').textContent = `${fmt(v.UR, 0)} / ${fmt(v.UL, 0)} / ${fmt(v.UC, 0)} V`;
+    }
+
+    function onLab4Input() { markLab(4); updateLab4Readouts(); }
+    function setLab4Current(mode) {
+      lab4Current = mode;
+      document.getElementById('lab4AcBtn').className = mode === 'ac' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      document.getElementById('lab4DcBtn').className = mode === 'dc' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      onLab4Input();
+    }
+    function setLab4Preset(p) {
+      lab4Current = 'ac';
+      document.getElementById('lab4AcBtn').className = 'btn btn-primary btn-sm';
+      document.getElementById('lab4DcBtn').className = 'btn btn-sm';
+      if (p === 'power') {
+        document.getElementById('lab4Up').value = 25000; document.getElementById('lab4Np').value = 200; document.getElementById('lab4Nsz').value = 3200;
+      } else if (p === 'down') {
+        document.getElementById('lab4Up').value = 230; document.getElementById('lab4Np').value = 1000; document.getElementById('lab4Nsz').value = 100;
+      } else if (p === 'school') {
+        document.getElementById('lab4Up').value = 10; document.getElementById('lab4Np').value = 300; document.getElementById('lab4Nsz').value = 1200;
+      }
+      onLab4Input();
+    }
+    function getLab4Values() {
+      const Up = +document.getElementById('lab4Up').value;
+      const Np = +document.getElementById('lab4Np').value;
+      const Nsz = +document.getElementById('lab4Nsz').value;
+      const P = +document.getElementById('lab4P').value * 1000;
+      const Rvez = +document.getElementById('lab4R').value;
+      const ratio = Nsz / Np;
+      const Usz = lab4Current === 'ac' ? Up * ratio : 0;
+      const Ip = P / Up;
+      const Isz = lab4Current === 'ac' ? P / Usz : 0;
+      const lossNo = Ip * Ip * Rvez;
+      const lossWith = lab4Current === 'ac' ? Isz * Isz * Rvez : 0;
+      const savePct = lab4Current === 'ac' ? ((lossNo - lossWith) / lossNo) * 100 : 0;
+      return { Up, Np, Nsz, P, Rvez, ratio, Usz, Ip, Isz, lossNo, lossWith, savePct };
+    }
+    function updateLab4Readouts() {
+      const v = getLab4Values();
+      document.getElementById('lab4UpV').textContent = v.Up >= 1000 ? fmt(v.Up / 1000, 1) + ' kV' : v.Up + ' V';
+      document.getElementById('lab4NpV').textContent = v.Np;
+      document.getElementById('lab4NszV').textContent = v.Nsz;
+      document.getElementById('lab4PV').textContent = (v.P / 1000) + ' kW';
+      document.getElementById('lab4RV').textContent = v.Rvez + ' Ω';
+
+      if (lab4Current === 'dc') {
+        document.getElementById('lab4OutUsz').textContent = '0 V (Egyenáram!)';
+        document.getElementById('lab4OutI').textContent = `${fmt(v.Ip, 1)} A / 0 A`;
+        document.getElementById('lab4OutLoss').textContent = 'Nincs indukció';
+        document.getElementById('lab4OutMode').textContent = 'Egyenárammal nem működik';
+      } else {
+        document.getElementById('lab4OutUsz').textContent = v.Usz >= 1000 ? fmt(v.Usz / 1000, 1) + ' kV' : fmt(v.Usz, 1) + ' V';
+        document.getElementById('lab4OutI').textContent = `${fmt(v.Ip, 1)} A / ${fmt(v.Isz, 2)} A`;
+        const l1 = v.lossNo >= 1000 ? fmt(v.lossNo / 1000, 1) + ' kW' : fmt(v.lossNo, 0) + ' W';
+        const l2 = v.lossWith >= 1000 ? fmt(v.lossWith / 1000, 1) + ' kW' : fmt(v.lossWith, 1) + ' W';
+        document.getElementById('lab4OutLoss').textContent = `${l1} / ${l2}`;
+        const m = v.Nsz > v.Np ? 'Feltranszformálás' : (v.Nsz < v.Np ? 'Letranszformálás' : '1:1');
+        document.getElementById('lab4OutMode').textContent = `${m} (${v.savePct >= 0 ? '−' + fmt(v.savePct, 1) + '%' : '+' + fmt(-v.savePct, 0) + '%'})`;
+      }
+    }
+
+    function onLab5Input() { markLab(5); updateLab5Readouts(); }
+    function setLab5Mode(mode) {
+      lab5Mode = mode;
+      document.getElementById('lab5AsyncBtn').className = mode === 'async' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      document.getElementById('lab5SyncBtn').className = mode === 'sync' ? 'btn btn-primary btn-sm' : 'btn btn-sm';
+      document.getElementById('lab5SlipWrap').style.opacity = mode === 'async' ? '1' : '0.45';
+      onLab5Input();
+    }
+    function updateLab5Readouts() {
+      const f = +document.getElementById('lab5F').value;
+      const p = +document.getElementById('lab5P').value;
+      const s = lab5Mode === 'async' ? +document.getElementById('lab5S').value : 0;
+      document.getElementById('lab5FV').textContent = f + ' Hz';
+      document.getElementById('lab5PV').textContent = p;
+      document.getElementById('lab5SV').textContent = fmt(s, 1) + '%';
+      const n0s = f / p;
+      const n0m = (60 * f) / p;
+      const n = n0m * (1 - s / 100);
+      document.getElementById('lab5OutN0s').textContent = fmt(n0s, 1) + ' 1/s';
+      document.getElementById('lab5OutN0m').textContent = Math.round(n0m) + ' 1/perc';
+      document.getElementById('lab5OutN').textContent = Math.round(n) + ' 1/perc';
+      document.getElementById('lab5OutSlip').textContent = fmt(s, 1) + '%';
+    }
+
+    function updateAllReadouts() {
+      updateLab1Readouts();
+      updateLab2Readouts();
+      updateLab3Readouts();
+      updateLab4Readouts();
+      updateLab5Readouts();
+    }
+
+    // ==================== KÖZPONTI CANVAS RAJZOLÁS ====================
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      return {
+        bg: cs.getPropertyValue('--canvas-bg').trim() || '#0c111e',
+        grid: cs.getPropertyValue('--canvas-grid').trim() || '#1e293b',
+        axis: cs.getPropertyValue('--canvas-axis').trim() || '#64748b',
+        text: cs.getPropertyValue('--text-main').trim() || '#f1f5f9',
+        muted: cs.getPropertyValue('--text-muted').trim() || '#94a3b8',
+        indigo: '#6366f1',
+        emerald: '#10b981',
+        cyan: '#06b6d4',
+        amber: '#f59e0b',
+        rose: '#f43f5e'
+      };
+    }
+
+    function prepCanvas(id) {
+      const canvas = document.getElementById(id);
+      if (!canvas || canvas.offsetParent === null) return null;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(rect.width || 640, 320);
+      const h = Math.max(rect.height || 290, 260);
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function drawLab1() {
+      const p = prepCanvas('lab1Canvas');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const c = getThemeColors();
+      const uMax = +document.getElementById('lab1Umax').value;
+      const f = +document.getElementById('lab1Freq').value;
+      const R = +document.getElementById('lab1R').value;
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const splitX = Math.min(w * 0.34, 230);
+      const cx = splitX / 2, cy = h / 2, rad = Math.min(splitX * 0.3, 58);
+      const alpha = simPhase * (f / 50);
+
+      // É és D pólus
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.25)'; ctx.fillRect(cx - 48, 16, 96, 22);
+      ctx.fillStyle = c.rose; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('É', cx, 31);
+      ctx.fillStyle = 'rgba(59, 130, 246, 0.25)'; ctx.fillRect(cx - 48, h - 38, 96, 22);
+      ctx.fillStyle = '#3b82f6'; ctx.fillText('D', cx, h - 23);
+
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+      for (let x = cx - 36; x <= cx + 36; x += 18) {
+        ctx.beginPath(); ctx.moveTo(x, 40); ctx.lineTo(x, h - 40); ctx.stroke();
+      }
+
+      // Forgó keret
+      const dx = Math.cos(alpha) * rad, dy = Math.sin(alpha) * rad;
+      ctx.strokeStyle = c.indigo; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx - dx, cy - dy); ctx.lineTo(cx + dx, cy + dy); ctx.stroke();
+      ctx.fillStyle = c.amber; ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = c.cyan; ctx.beginPath(); ctx.arc(cx - dx, cy - dy, 5, 0, Math.PI * 2); ctx.fill();
+
+      // Elválasztó
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(splitX, 14); ctx.lineTo(splitX, h - 14); ctx.stroke();
+
+      // Oszcilloszkóp
+      const gx = splitX + 34, gw = w - gx - 18, gy = h / 2, maxA = h * 0.37;
+      ctx.strokeStyle = c.axis; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(gx, 18); ctx.lineTo(gx, h - 18); ctx.moveTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
+
+      // U_eff szaggatott
+      const uEffY = ((uMax / Math.SQRT2) / 500) * maxA;
+      ctx.strokeStyle = c.emerald; ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(gx, gy - uEffY); ctx.lineTo(gx + gw, gy - uEffY); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = c.emerald; ctx.textAlign = 'right'; ctx.font = 'bold 11px sans-serif'; ctx.fillText('Ueff', gx + gw, gy - uEffY - 5);
+
+      // U(t)
+      ctx.strokeStyle = c.indigo; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i++) {
+        const a = (i / gw) * Math.PI * 2 * (f / 50);
+        const y = gy - (uMax * Math.sin(a) / 500) * maxA;
+        if (i === 0) ctx.moveTo(gx + i, y); else ctx.lineTo(gx + i, y);
+      }
+      ctx.stroke();
+
+      // I(t)
+      const iScale = Math.min(0.75, 40 / R);
+      ctx.strokeStyle = c.cyan; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i++) {
+        const a = (i / gw) * Math.PI * 2 * (f / 50);
+        const y = gy - (uMax * Math.sin(a) / 500) * maxA * iScale;
+        if (i === 0) ctx.moveTo(gx + i, y); else ctx.lineTo(gx + i, y);
+      }
+      ctx.stroke();
+
+      // Mozgó fázispont
+      const norm = (simPhase % (Math.PI * 2)) / (Math.PI * 2);
+      const px = gx + norm * gw;
+      const uInst = uMax * Math.sin(alpha);
+      const py = gy - (uInst / 500) * maxA;
+      ctx.fillStyle = c.rose;
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2); ctx.fill();
+      document.getElementById('lab1OutUinst').textContent = fmt(uInst, 1) + ' V';
+
+      ctx.textAlign = 'left'; ctx.fillStyle = c.indigo; ctx.fillText('— U(t)', gx + 8, 22);
+      ctx.fillStyle = c.cyan; ctx.fillText('— I(t)', gx + 62, 22);
+    }
+
+    function drawLab2() {
+      const p = prepCanvas('lab2Canvas');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const c = getThemeColors();
+      const phi = (+document.getElementById('lab2Phi').value) * Math.PI / 180;
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Bal: Teljesítményháromszög
+      const splitX = Math.min(w * 0.42, 270);
+      const ox = 36, oy = h - 42, len = Math.min(splitX - 75, h - 85);
+      const dx = len * Math.cos(phi), dy = len * Math.sin(phi);
+
+      ctx.strokeStyle = c.emerald; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + dx, oy); ctx.stroke();
+      ctx.strokeStyle = c.amber; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(ox + dx, oy); ctx.lineTo(ox + dx, oy - dy); ctx.stroke();
+      ctx.strokeStyle = c.indigo; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + dx, oy - dy); ctx.stroke();
+
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = c.emerald; ctx.fillText('P hatásos', ox, oy + 18);
+      ctx.fillStyle = c.amber; ctx.fillText('P meddő', ox + dx + 6, oy - dy / 2);
+      ctx.fillStyle = c.indigo; ctx.fillText('P látszólagos', ox, oy - dy - 8);
+
+      // Jobb: U(t), I(t), P(t)
+      const gx = splitX + 24, gw = w - gx - 18, gy = h / 2, amp = h * 0.35;
+      ctx.strokeStyle = c.axis; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
+
+      for (let i = 0; i < gw; i += 2) {
+        const a = (i / gw) * Math.PI * 2 + simPhase;
+        const pVal = Math.sin(a) * Math.sin(a - phi);
+        ctx.fillStyle = pVal >= 0 ? 'rgba(16, 185, 129, 0.28)' : 'rgba(244, 63, 94, 0.32)';
+        const ph = pVal * amp;
+        ctx.fillRect(gx + i, pVal >= 0 ? gy - ph : gy, 2, Math.abs(ph));
+      }
+
+      // Átlagos teljesítmény vonal
+      const pAvg = 0.5 * Math.cos(phi) * amp;
+      ctx.strokeStyle = c.emerald; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(gx, gy - pAvg); ctx.lineTo(gx + gw, gy - pAvg); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // U(t)
+      ctx.strokeStyle = c.indigo; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i++) {
+        const a = (i / gw) * Math.PI * 2 + simPhase;
+        const y = gy - Math.sin(a) * amp * 0.85;
+        if (i === 0) ctx.moveTo(gx + i, y); else ctx.lineTo(gx + i, y);
+      }
+      ctx.stroke();
+
+      // I(t)
+      ctx.strokeStyle = c.cyan; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i++) {
+        const a = (i / gw) * Math.PI * 2 + simPhase;
+        const y = gy - Math.sin(a - phi) * amp * 0.6;
+        if (i === 0) ctx.moveTo(gx + i, y); else ctx.lineTo(gx + i, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = c.indigo; ctx.fillText('— U(t)', gx, 20);
+      ctx.fillStyle = c.cyan; ctx.fillText('— I(t)', gx + 50, 20);
+      ctx.fillStyle = c.emerald; ctx.fillText('■ P > 0', gx + 96, 20);
+      ctx.fillStyle = c.rose; ctx.fillText('■ P < 0', gx + 150, 20);
+    }
+
+    function drawLab3() {
+      const p = prepCanvas('lab3Canvas');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const c = getThemeColors();
+      const v = getLab3Values();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Bal: Vektorábra
+      const splitX = Math.min(w * 0.44, 290);
+      const ox = 52, oy = h / 2;
+      const a1 = lab3VecMode === 'Z' ? v.R : v.UR;
+      const a2 = lab3VecMode === 'Z' ? v.XL : v.UL;
+      const a3 = lab3VecMode === 'Z' ? v.XC : v.UC;
+      const aRes = lab3VecMode === 'Z' ? v.Z : v.U;
+      const maxV = Math.max(a1, a2, a3, aRes, 40);
+      const sc = Math.min((splitX - 85) / maxV, (h * 0.4) / maxV);
+
+      ctx.strokeStyle = c.axis; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(ox, 16); ctx.lineTo(ox, h - 16); ctx.moveTo(20, oy); ctx.lineTo(splitX - 14, oy); ctx.stroke();
+
+      ctx.strokeStyle = c.cyan; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + a1 * sc, oy); ctx.stroke();
+      ctx.strokeStyle = c.emerald; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy - a2 * sc); ctx.stroke();
+      ctx.strokeStyle = c.amber; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + a3 * sc); ctx.stroke();
+      ctx.strokeStyle = c.rose; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox + a1 * sc, oy - (a2 - a3) * sc); ctx.stroke();
+
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = c.cyan; ctx.fillText(lab3VecMode === 'Z' ? 'R' : 'UR', ox + a1 * sc + 5, oy + 4);
+      ctx.fillStyle = c.emerald; ctx.fillText(lab3VecMode === 'Z' ? 'XL' : 'UL', ox - 26, oy - a2 * sc + 10);
+      ctx.fillStyle = c.amber; ctx.fillText(lab3VecMode === 'Z' ? 'XC' : 'UC', ox - 26, oy + a3 * sc);
+      ctx.fillStyle = c.rose; ctx.fillText(lab3VecMode === 'Z' ? 'Z' : 'Uk', ox + a1 * sc + 5, oy - (a2 - a3) * sc);
+
+      // Jobb: Kétsugaras oszcilloszkóp + izzó
+      const gx = splitX + 20, gw = w - gx - 58, gy = h / 2, amp = h * 0.34;
+      ctx.strokeStyle = c.axis; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + gw, gy); ctx.stroke();
+
+      ctx.strokeStyle = c.indigo; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i++) {
+        const a = (i / gw) * Math.PI * 2 + simPhase;
+        const y = gy - Math.sin(a) * amp;
+        if (i === 0) ctx.moveTo(gx + i, y); else ctx.lineTo(gx + i, y);
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = c.emerald; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      for (let i = 0; i <= gw; i++) {
+        const a = (i / gw) * Math.PI * 2 + simPhase;
+        const y = gy - Math.sin(a - v.phi) * amp * 0.72;
+        if (i === 0) ctx.moveTo(gx + i, y); else ctx.lineTo(gx + i, y);
+      }
+      ctx.stroke();
+
+      // Izzó fényerő indikátor
+      const bx = w - 28, by = h / 2;
+      const glow = Math.min(1, v.I / 3.5);
+      ctx.fillStyle = `rgba(250, 204, 21, ${0.15 + glow * 0.85})`;
+      ctx.beginPath(); ctx.arc(bx, by, 16 + glow * 6, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = c.amber; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(bx, by, 14, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = c.text; ctx.textAlign = 'center'; ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('Izzó', bx, by + 32);
+    }
+
+    function drawLab4() {
+      const p = prepCanvas('lab4Canvas');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const c = getThemeColors();
+      const v = getLab4Values();
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Bal: Zárt, lemezelt vasmag
+      const tx = 44, ty = 46, tw = Math.min(w * 0.4, 210), th = h - 92;
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 18;
+      ctx.strokeRect(tx, ty, tw, th);
+
+      // Pulzáló erővonalak
+      const pulse = lab4Current === 'ac' ? Math.abs(Math.sin(simPhase)) : 0.25;
+      ctx.strokeStyle = lab4Current === 'ac' ? `rgba(6, 182, 212, ${0.25 + pulse * 0.75})` : 'rgba(244, 63, 94, 0.4)';
+      ctx.lineWidth = 2; ctx.setLineDash([7, 5]); ctx.lineDashOffset = lab4Current === 'ac' ? -simPhase * 12 : 0;
+      ctx.strokeRect(tx, ty, tw, th);
+      ctx.setLineDash([]);
+
+      // Primer és szekunder tekercsek
+      const pT = Math.min(14, Math.max(3, Math.round(v.Np / 160)));
+      const sT = Math.min(14, Math.max(3, Math.round(v.Nsz / 220)));
+      ctx.strokeStyle = c.indigo; ctx.lineWidth = 3;
+      for (let i = 0; i < pT; i++) {
+        const y = ty + 16 + (i / pT) * (th - 32);
+        ctx.beginPath(); ctx.moveTo(tx - 14, y); ctx.lineTo(tx + 14, y); ctx.stroke();
+      }
+      ctx.strokeStyle = c.emerald; ctx.lineWidth = 3;
+      for (let i = 0; i < sT; i++) {
+        const y = ty + 16 + (i / sT) * (th - 32);
+        ctx.beginPath(); ctx.moveTo(tx + tw - 14, y); ctx.lineTo(tx + tw + 14, y); ctx.stroke();
+      }
+
+      ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = c.indigo; ctx.fillText(`Np = ${v.Np}`, tx - 14, ty - 14);
+      ctx.fillStyle = c.emerald; ctx.fillText(`Nsz = ${v.Nsz}`, tx + tw - 35, ty - 14);
+
+      // Jobb: Hőveszteség oszlopdiagram
+      const bx = Math.max(tx + tw + 56, w * 0.55);
+      const bw = w - bx - 24;
+      if (lab4Current === 'dc') {
+        ctx.fillStyle = c.rose; ctx.font = 'bold 13px sans-serif';
+        ctx.fillText('Egyenárammal nincs változó', bx, h / 2 - 8);
+        ctx.fillText('mágneses mező → Usz = 0 V!', bx, h / 2 + 12);
+      } else {
+        const maxL = Math.max(v.lossNo, v.lossWith, 1);
+        const maxH = h - 96;
+        const h1 = Math.max(6, (v.lossNo / maxL) * maxH);
+        const h2 = Math.max(6, (v.lossWith / maxL) * maxH);
+        const colW = Math.min(64, bw * 0.34);
+
+        ctx.fillStyle = c.rose; ctx.fillRect(bx, h - 44 - h1, colW, h1);
+        ctx.fillStyle = c.emerald; ctx.fillRect(bx + colW + 28, h - 44 - h2, colW, h2);
+
+        ctx.fillStyle = c.text; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText('Nélküle', bx, h - 24);
+        ctx.fillText('Transzformálva', bx + colW + 22, h - 24);
+      }
+    }
+
+    function drawLab5() {
+      const p = prepCanvas('lab5Canvas');
+      if (!p) return;
+      const { ctx, w, h } = p;
+      const c = getThemeColors();
+      const f = +document.getElementById('lab5F').value;
+      const poles = +document.getElementById('lab5P').value;
+      const slip = lab5Mode === 'async' ? +document.getElementById('lab5S').value : 0;
+
+      if (labPlay[5]) {
+        const spd = (f / poles) * 0.0022;
+        motorFieldAng += spd;
+        motorRotorAng += spd * (1 - slip / 100);
+      }
+
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2, R = Math.min(w, h) * 0.36;
+
+      // Állórész gyűrű
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 14;
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+      // 3 fázis (R, S, T)
+      [
+        { n: 'R', a: -Math.PI / 2, col: c.rose },
+        { n: 'S', a: Math.PI / 6, col: c.indigo },
+        { n: 'T', a: 5 * Math.PI / 6, col: c.amber }
+      ].forEach(ph => {
+        const px = cx + Math.cos(ph.a) * (R + 2);
+        const py = cy + Math.sin(ph.a) * (R + 2);
+        ctx.fillStyle = ph.col; ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(ph.n, px, py + 4);
+      });
+
+      // Forgó mágneses tér vektor
+      const fx = cx + Math.cos(motorFieldAng) * (R - 14);
+      const fy = cy + Math.sin(motorFieldAng) * (R - 14);
+      ctx.strokeStyle = c.emerald; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.fillStyle = c.emerald; ctx.beginPath(); ctx.arc(fx, fy, 5, 0, Math.PI * 2); ctx.fill();
+
+      // Forgórész
+      const rRot = R * 0.54;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(motorRotorAng);
+      if (lab5Mode === 'async') {
+        ctx.fillStyle = 'rgba(99, 102, 241, 0.25)'; ctx.strokeStyle = c.indigo; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, rRot, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        for (let i = 0; i < 8; i++) {
+          const a = (i / 8) * Math.PI * 2;
+          ctx.fillStyle = c.amber; ctx.beginPath(); ctx.arc(Math.cos(a) * (rRot - 8), Math.sin(a) * (rRot - 8), 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        ctx.fillStyle = c.rose; ctx.fillRect(-rRot, -12, rRot, 24);
+        ctx.fillStyle = '#3b82f6'; ctx.fillRect(0, -12, rRot, 24);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('É', -rRot / 2, 4); ctx.fillText('D', rRot / 2, 4);
+      }
+      ctx.restore();
+
+      ctx.textAlign = 'left'; ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = c.emerald; ctx.fillText('→ Forgó mágneses mező (B)', 16, 22);
+      ctx.fillStyle = c.muted; ctx.fillText(lab5Mode === 'async' ? '● Kalitkás forgórész (szlip)' : '■ Szinkron forgórész', 16, 40);
+    }
+
+    // Központi animációs ciklus hibakezeléssel
+    function masterLoop() {
+      try {
+        if (labPlay[state.mod]) {
+          simPhase += 0.04;
+        }
+        if (state.mod === 1) drawLab1();
+        else if (state.mod === 2) drawLab2();
+        else if (state.mod === 3) drawLab3();
+        else if (state.mod === 4) drawLab4();
+        else if (state.mod === 5) drawLab5();
+      } catch (err) {
+        // Hibakezelés a folyamatos működésért
+      }
+      requestAnimationFrame(masterLoop);
+    }
+
+    // ==================== INDÍTÁS ====================
+    window.onload = function () {
+      loadState();
+      applyTheme();
+      applyFont();
+      renderDrill();
+      renderTest();
+      renderEssay();
+      switchPracticeTab(state.practiceTab || 'drill');
+      updateAllReadouts();
+      goToModule(state.mod || 0);
+      requestAnimationFrame(masterLoop);
+    };
+  </script>
+</body>
+</html>
